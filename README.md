@@ -8,17 +8,19 @@ SubmitCheck is an academic submission validator in development. The planned work
 
 ## Development status
 
-**Phase 1 — project foundation.** SubmitCheck currently verifies that the frontend can talk to the API.
+**Phase 2 — manual requirements.** You can build and confirm a submission checklist in your browser.
 
 ### Implemented
 
-- A React page with connection status and a retry button.
+- A responsive home page and requirements workspace, with a fictional sample assignment to explore.
+- Ten rule types with add, edit, delete, review, and confirmation. Duplicate and conflicting rules are flagged before saving.
+- Browser storage for the checklist and its confirmation, with a clear action and recovery from invalid saved data.
 - An ASP.NET Core `GET /api/health` endpoint that returns HTTP `200` and `{"status":"ok"}`.
-- A local Vite proxy and automated tests for the frontend health client and backend endpoint.
+- A local Vite proxy, visible API status, and automated tests for the editor model and health checks.
 
 ### Planned for the MVP
 
-- Extract packaging requirements from text-based PDFs, show the supporting excerpts, and let students create, edit, and confirm rules.
+- Extract proposed packaging requirements from text-based PDFs and show supporting excerpts for review.
 - Inspect ZIP contents and display a file tree with names, sizes, empty files, and duplicate contents.
 - Validate naming conventions, required files and folders, extensions, and archive size and file-count limits. Warn about nested archives.
 - Provide downloadable reports with passed checks, failures, warnings, unresolved requirements, and suggested corrections. Support revalidation after edits.
@@ -29,7 +31,7 @@ Optional AI-assisted extraction is a later milestone. Manual entry will remain a
 
 | Layer | Tools |
 | --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS, Lucide React |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Lucide React, locally served Inter |
 | Backend | C#, ASP.NET Core minimal API, .NET 10 |
 | Tests | Vitest and xUnit with ASP.NET Core TestHost |
 
@@ -40,6 +42,8 @@ flowchart LR
     browser["Browser · React UI"]
     vite["Vite dev server · port 5173"]
     api["ASP.NET Core API · port 5129"]
+    storage["Browser storage · requirement draft"]
+    browser <-->|"Load and save rules"| storage
     browser -->|"GET /api/health"| vite
     vite -->|"Forward /api requests"| api
     api -->|"HTTP 200 and JSON status"| vite
@@ -86,7 +90,7 @@ Start Vite in a second terminal at the repository root.
 npm.cmd --prefix frontend run dev
 ```
 
-Open [the frontend](http://127.0.0.1:5173/) and look for “Connected to the SubmitCheck API.” You can check the [API endpoint](http://127.0.0.1:5129/api/health) directly. Press `Ctrl+C` in each terminal to stop the servers.
+Open [the frontend](http://127.0.0.1:5173/) and choose **Start checking** or **Try sample requirements**. The development footer shows the API connection, and the [health endpoint](http://127.0.0.1:5129/api/health) is available directly. Press `Ctrl+C` in each terminal to stop the servers.
 
 ### Build and run automated tests
 
@@ -99,21 +103,21 @@ dotnet test SubmitCheck.slnx --no-build
 
 ## Roadmap
 
-1. Verify the local application foundation.
-2. Define the rule format and add manual entry, confirmation, and PDF extraction.
-3. Add bounded ZIP inspection and the archive file tree.
-4. Implement deterministic validation, reports, and revalidation.
-5. Add end-to-end tests and CI. Evaluate optional AI extraction after the core workflow works.
+1. **Complete:** Verify the local application foundation.
+2. **Complete:** Add the manual rule format, editor, and confirmation.
+3. **Planned:** Add safe instruction PDF extraction and bounded ZIP inspection.
+4. **Planned:** Implement deterministic validation, reports, and revalidation.
+5. **Planned:** Add end-to-end tests and CI. Evaluate optional AI extraction after the core workflow works.
 
-See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md), [product requirements](docs/PRODUCT_REQUIREMENTS.md), and [Git workflow](docs/DEVELOPMENT_WORKFLOW.md).
+See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md), [rule contract](docs/VALIDATION_RULES.md), and [Git workflow](docs/DEVELOPMENT_WORKFLOW.md).
 
 ## Privacy and security
 
-Phase 1 does not accept file uploads. For future phases, the project requires bounded processing, transient uploads, and no logging of submission contents. The ZIP inspector will guard against unsafe paths and excessive decompression without executing uploaded code or blindly extracting files to disk. External document processing will require explicit disclosure and consent.
+Phase 2 stores requirement data and confirmation on this browser and origin. It does not accept file uploads. Use **Clear requirements** to remove the saved list. Future file processing requires bounded resource usage, transient uploads, and no logging of submission contents. External document processing will require explicit disclosure and consent.
 
 ## Current limitations
 
-Phase 1 is a local connectivity demonstration. PDF processing, ZIP inspection, validation, reporting, and AI integration are planned. The health check reports whether the API responds to the frontend.
+Only the Requirements step is active. Submission upload, PDF processing, ZIP inspection, validation, reporting, and AI integration are planned. The example checks on the home page illustrate a fictional submission.
 
 ## Author
 
