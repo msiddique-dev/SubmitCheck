@@ -1,8 +1,21 @@
 # Learning notes
 
-- **React** renders the page. State controls whether it shows checking, connected or unavailable.
+- **Components** are pieces of the page written as functions. `Home` renders the landing page, `Workspace` renders the checklist, and `RuleEditor` renders the entry form.
+- **Props** are inputs passed from parent to child. The editor receives the rule being edited and a save callback. The rule list receives the array to render and receives editing callbacks only in editing mode.
+- **State** is data that can change and cause the UI to update. The workspace keeps the current rules and confirmation together. The editor keeps unfinished input in separate draft state.
+- **Hooks** give components React features. `useState` remembers values between renders, `useEffect` connects to external systems such as the native dialog, and `useRef` lets the editor focus the field that needs correction. `useSyncExternalStore` listens for hash navigation.
+- **Interfaces and unions** describe shapes in TypeScript. `RuleDraft` describes raw form input. Each rule `kind` points to a particular `config` shape in the discriminated union. Checking that a rule is `maxArchiveSize` lets TypeScript infer that `config.bytes` is available.
+- **Form validation** happens before each save. The parser checks and normalizes text from the form. A second check compares the candidate with the other rules, catching duplicates and contradictions such as a minimum of three files paired with a maximum of two.
+- **Browser storage** keeps a versioned JSON snapshot in `localStorage`. Loading validates the snapshot before use because saved JSON can be stale or corrupt. Clearing removes the key. If storage is blocked, the current tab can still edit the draft in memory.
 - **HTTP and JSON** let the browser and API exchange data. `GET /api/health` asks for the current API status. HTTP `200` and the `ok` status make up the response contract for this project.
 - **Vite** serves the frontend locally. Its proxy forwards paths starting with `/api` to ASP.NET Core and passes the response back to the browser.
 - **ASP.NET Core minimal APIs** let you map an HTTP route directly to a handler. The health route gives you a small working example before you add file uploads.
 - **Test types** answer different questions. Vitest checks how the client handles sample responses. xUnit sends a request to a hosted instance of the API. Opening the running page verifies the browser and proxy as well.
 - **Deterministic validation** means the same archive and confirmed rules produce the same results. Treat extracted rules as candidates until the student confirms them.
+
+## Follow a requirement through the editor
+
+1. Choose a type and enter its values. For a minimum file count, the form keeps the extension and count as text.
+2. Add the requirement. The parser normalizes `CPP` to `.cpp`, converts the count to an integer, and returns inline errors if either value is invalid.
+3. Compare it against the existing list. If it fits, React displays the new list and the browser saves it as an unconfirmed draft.
+4. Review and confirm the complete checklist. An add, edit, or delete clears that confirmation because the checklist has changed.

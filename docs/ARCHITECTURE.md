@@ -1,12 +1,21 @@
 # Architecture
 
-## Phase 1
+## Application and API
 
-The frontend is a React and TypeScript application served by Vite in development. Tailwind CSS handles styling through its Vite plugin, and Lucide supplies the placeholder icon. The backend is one .NET 10 ASP.NET Core application. Both development servers bind to the local machine using `127.0.0.1`.
+The frontend is a React and TypeScript application served by Vite in development. Tailwind CSS supplies utilities and shared tokens, Lucide supplies icons, and the application serves Inter locally. The backend is one .NET 10 ASP.NET Core application. Both development servers bind to the local machine using `127.0.0.1`.
 
 The frontend sends `GET /api/health` to its own origin on port `5173`. Vite forwards `/api` requests to ASP.NET Core on port `5129`. The API returns HTTP `200` with JSON `{"status":"ok"}`. The page displays a connected status only after checking both the HTTP response and the JSON payload. Using the Vite proxy keeps the browser request on the same origin during development. A future deployment needs its own routing for `/api`.
 
 Vitest covers how the frontend interprets the response. xUnit and ASP.NET Core's test host exercise the real health route in memory. The running development servers can also be checked through the browser.
+
+## Requirements workspace
+
+- `App.tsx` uses the URL hash for simple navigation between the home page and workspace. Home section links remain regular anchors.
+- `Workspace.tsx` owns the rule list, confirmation, and active view. `RuleEditor.tsx` uses a native dialog and renders fields for the selected type. `RuleList.tsx` renders the same requirements in editing and review modes.
+- `rules.ts` parses drafts into typed rules and checks rule sets for duplicates and contradictions. `requirementState.ts` applies edits, confirmation, and versioned storage. These functions can be tested independently of the page.
+- The browser saves only requirement data and confirmation. A corrupted or incompatible snapshot opens an empty workspace with an explanatory notice. The editor can still operate in memory if storage is unavailable. The rule list does not go to the API in this phase.
+
+See [Validation rules](VALIDATION_RULES.md) for the contract and semantics.
 
 ## Planned data flow
 
