@@ -19,9 +19,13 @@ See [Validation rules](VALIDATION_RULES.md) for the contract and semantics.
 
 ## Archive inspection
 
-`Submission` handles file selection and shows progress. `useArchiveSession` manages the pending request, retry, and results for both workspace steps. `archiveApi.ts` creates the multipart request. `ArchiveExplorer` renders the server metadata as a folder tree and findings.
+`Submission` handles file selection and shows progress. `useArchiveSession` manages the pending request, retry, and inspection across workspace steps. `archiveApi.ts` creates the multipart request. `ArchiveExplorer` renders the server metadata as a folder tree and findings.
 
 The API registers one `ArchiveInspector` service with validated limits and a shared concurrency gate. `ArchiveEndpoints` reads the multipart body directly into bounded temporary memory. `ZipLayout` checks structure before allocating ZIP entries. `ArchiveInspector` streams the entries, measures their size, verifies CRC, and computes SHA-256 digests for duplicate grouping. See [Archive inspection](ARCHIVE_INSPECTION.md) for the full API and memory model.
+
+## Validation
+
+`validateArchive` is a pure TypeScript function over confirmed rules and the in-memory inspection. It indexes filenames, folders, and extension matches, then returns one result per rule and an overall status. `Workspace` invalidates the report when its inputs change. `ValidationView` displays counts, filters, and corrections. The API is unchanged and rerunning validation does not upload the ZIP again. See [Validation engine](VALIDATION_ENGINE.md) for details.
 
 ## Planned data flow
 

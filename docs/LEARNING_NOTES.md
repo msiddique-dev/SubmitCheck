@@ -27,3 +27,12 @@
 3. **Streams and asynchronous C#.** `ReadAsync` fills a reusable buffer one chunk at a time while supporting cancellation when a request is interrupted. The compressed ZIP needs bounded seekable memory because its directory lives at the end. Expanded file contents pass through a small buffer and are released as the inspector moves on.
 4. **ZIP structure and duplicate identification.** The ZIP directory identifies entries and compression. The inspector checks those records, counts the bytes it actually reads, and checks CRC for corruption. Files with the same measured length and SHA-256 digest are grouped as duplicate content, even when their names differ.
 5. **Frontend integration.** The API returns JSON with safe names, sizes, and findings. React builds the folder tree from that metadata. Loading, rejection, and success map to different UI states. The archive and inspection are cleared on refresh while the checklist can be restored.
+
+## Follow a rule through validation
+
+1. **Pure functions and business logic.** `validateArchive` receives rules and archive metadata and returns a report. Given the same inputs it returns the same report, which makes it deterministic. The function runs independently of how React displays the result.
+2. **Discriminated unions.** A rule's `kind` tells TypeScript which configuration is available. A minimum count rule has an extension and a count. An archive filename rule has a filename.
+3. **Filtering, counting, and mapping.** The engine groups regular file paths by extension and maps each rule to one result. The results view filters these results for display without changing the overall totals.
+4. **State management.** React owns the input snapshots and discards old results when either input changes. An unchanged inspection can be reused when a student edits and reconfirms the checklist.
+5. **Automated testing.** Small metadata fixtures let tests check exact count and size boundaries, mismatched names, advisory findings, and incomplete data. Real demo ZIPs can also be sent through ASP.NET and compared against the sample checklist.
+6. **Time and space complexity.** The engine builds its lookup maps once, then evaluates each rule against them. Time counts operations as the number of entries and rules grows. Space counts the paths and results kept in memory.
