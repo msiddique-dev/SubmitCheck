@@ -6,6 +6,7 @@ import { Workspace } from './requirements/Workspace'
 
 const workspaceHash = '#/requirements'
 const sampleHash = '#/requirements/sample'
+const submissionHash = '#/submission'
 
 function subscribeToHash(callback: () => void) {
   window.addEventListener('hashchange', callback)
@@ -14,17 +15,18 @@ function subscribeToHash(callback: () => void) {
 
 export default function App() {
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash)
-  const workspace = hash === workspaceHash || hash === sampleHash
+  const submission = hash === submissionHash
+  const workspace = hash === workspaceHash || hash === sampleHash || submission
   const previousPage = useRef(workspace)
 
   useEffect(() => {
-    document.title = workspace ? 'Requirements | SubmitCheck' : 'SubmitCheck'
+    document.title = submission ? 'Submission | SubmitCheck' : workspace ? 'Requirements | SubmitCheck' : 'SubmitCheck'
     if (previousPage.current === workspace) return
     previousPage.current = workspace
     if (!workspace && window.location.hash && window.location.hash !== '#') return
     window.scrollTo(0, 0)
     document.getElementById('content')?.focus({ preventScroll: true })
-  }, [workspace])
+  }, [workspace, submission])
 
   return (
     <div className="site">
@@ -53,7 +55,8 @@ export default function App() {
         </div>
       </header>
       {workspace
-        ? <Workspace sampleRequested={hash === sampleHash} workspaceHash={workspaceHash} />
+        ? <Workspace sampleRequested={hash === sampleHash} workspaceHash={workspaceHash}
+            submissionRequested={submission} submissionHash={submissionHash} />
         : <Home workspaceHash={workspaceHash} sampleHash={sampleHash} />}
       <footer className="site-footer">
         <div className="shell footer-inner">

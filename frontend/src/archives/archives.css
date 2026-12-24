@@ -1,0 +1,71 @@
+.submission-body { padding: 1.25rem; }
+.submission-drop {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+  padding: 2.75rem 1rem;
+  text-align: center;
+  border: 1px dashed #94a3b8;
+  border-radius: .65rem;
+  background: var(--color-canvas);
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+.submission-drop-active { border-color: var(--color-brand); background: #eef2ff; }
+.submission-drop .icon-tile { width: 3rem; height: 3rem; margin-bottom: .2rem; }
+.submission-drop h3 { font-size: 1.0625rem; font-weight: 700; }
+.submission-drop p { color: #475569; font-size: .875rem; overflow-wrap: anywhere; min-width: 0; }
+.submission-drop .button { margin-top: .35rem; }
+.submission-drop > svg { color: var(--color-brand); }
+.submission-message { color: #475569; font-size: .875rem; margin-top: .8rem; }
+.upload-error { margin-top: .85rem; padding: .85rem 1rem; border: 1px solid #fecaca; border-radius: .5rem; background: #fef2f2; color: #991b1b; font-size: .875rem; }
+.upload-error .actions { margin-top: .7rem; }
+.upload-error .text-button { min-height: 2.75rem; }
+.submission-privacy { display: flex; align-items: flex-start; gap: .6rem; padding: .9rem 1.25rem; border-top: 1px solid var(--color-line); color: #475569; font-size: .8125rem; }
+.submission-privacy svg { color: var(--color-brand-hover); }
+.submission-archive-actions { justify-content: flex-end; margin-bottom: .85rem; }
+
+.archive-results { display: grid; gap: 1rem; min-width: 0; }
+.archive-overview { display: flex; gap: .8rem; align-items: center; padding: 1rem; border: 1px solid var(--color-line); background: var(--color-canvas); border-radius: .625rem; }
+.archive-overview > div { min-width: 0; overflow-wrap: anywhere; }
+.archive-overview h3 { font-weight: 700; }
+.archive-overview p { font-size: .8125rem; color: #475569; margin-top: .2rem; }
+.archive-tree { border: 1px solid var(--color-line); border-radius: .625rem; min-width: 0; }
+.archive-tree-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; padding: .55rem .9rem; border-bottom: 1px solid var(--color-line); }
+.archive-tree h3, .archive-extensions h3, .archive-findings h3 { font-size: .9375rem; font-weight: 700; }
+.archive-tree-actions { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .8125rem; }
+.archive-tree-actions button { min-height: 2.25rem; }
+.archive-branch { padding: .3rem .55rem; }
+.archive-branch-nested { margin-inline-start: .6rem; padding: 0 0 0 .4rem; border-inline-start: 1px solid var(--color-line); }
+.archive-tree-row { display: flex; align-items: center; gap: .55rem; padding: .45rem .4rem; min-height: 2.5rem; font-size: .875rem; }
+.archive-tree-row svg { color: #475569; }
+.archive-folder { width: 100%; text-align: left; font-weight: 650; border-radius: .3rem; }
+.archive-folder:hover { background: #eef2ff; }
+.archive-folder span, .archive-entry-name { min-width: 0; overflow-wrap: anywhere; }
+.archive-folder[aria-expanded='true'] .archive-chevron { transform: rotate(90deg); }
+.archive-file { flex-wrap: wrap; padding-inline-start: 1.65rem; }
+.archive-entry-name { flex: 1 1 12rem; }
+.archive-entry-size { color: #475569; font-size: .75rem; white-space: nowrap; }
+.archive-entry-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.archive-empty-folder { padding: .55rem 1rem; color: #475569; font-size: .8125rem; }
+.archive-extensions ul { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
+.archive-extensions li { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.archive-findings { display: grid; gap: .45rem; }
+.archive-findings p, .archive-findings details { color: #475569; font-size: .875rem; overflow-wrap: anywhere; }
+.archive-findings details { border: 1px solid var(--color-line); border-radius: .45rem; }
+.archive-findings summary { padding: .55rem .75rem; cursor: pointer; color: var(--color-ink); font-weight: 640; }
+.archive-findings summary .badge { margin-left: .25rem; }
+.archive-findings details > ul, .archive-findings details > ol { padding: .3rem 1rem .75rem 2rem; }
+.archive-findings ul { list-style: disc; }
+.archive-findings ol { list-style: decimal; }
+.archive-findings li + li { margin-top: .25rem; }
+.archive-findings li ul { padding-left: 1rem; }
+
+@media (max-width: 39rem) {
+  .submission-body { padding: .9rem; }
+  .submission-drop { padding-block: 1.8rem; }
+  .submission-privacy { padding-inline: .9rem; }
+  .submission-archive-actions { justify-content: flex-start; }
+  .archive-entry-name { flex-basis: 7rem; }
+  .archive-branch-nested { margin-inline-start: .35rem; }
+  .archive-tree-row { min-height: 2.75rem; }
+}

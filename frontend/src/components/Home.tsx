@@ -5,7 +5,7 @@ import {
 
 const steps = [
   { title: 'Define your requirements', detail: 'Add the submission rules from your assignment brief, then review and confirm them.', icon: PencilLine, ready: true },
-  { title: 'Add your submission', detail: 'Upload your ZIP to inspect the folder structure, filenames, and sizes.', icon: Upload, ready: false },
+  { title: 'Add your submission', detail: 'Upload your ZIP to explore folders, file sizes, and findings such as empty files.', icon: Upload, ready: true },
   { title: 'Review potential issues', detail: 'Compare the archive against your confirmed rules and see what needs a fix.', icon: ListChecks, ready: false },
 ]
 
@@ -47,7 +47,7 @@ function SubmissionPreview() {
             </ul>
           </div>
         </div>
-        <div className="preview-note"><BookOpen size={15} aria-hidden="true" /> Fictional assignment · Preview of planned ZIP inspection</div>
+        <div className="preview-note"><BookOpen size={15} aria-hidden="true" /> Fictional assignment · Example of future rule matching</div>
       </div>
     </figure>
   )
@@ -86,7 +86,7 @@ export function Home({ workspaceHash, sampleHash }: { workspaceHash: string; sam
 
       <section className="home-section shell" id="supported-checks" aria-labelledby="checks-title">
         <h2 id="checks-title">Supported checks</h2>
-        <p className="section-intro">You can define these requirements now. Running them against a ZIP is planned.</p>
+        <p className="section-intro">Define these requirements and inspect your ZIP. Matching its contents against your checklist is planned.</p>
         <ul className="home-grid checks-list">
           {checkGroups.map(({ title, detail, icon: Icon }) => (
             <li key={title} className="check-group">
@@ -99,8 +99,8 @@ export function Home({ workspaceHash, sampleHash }: { workspaceHash: string; sam
       <section className="home-section white-section" id="privacy" aria-labelledby="privacy-title">
         <div className="shell privacy-panel">
           <span className="icon-tile privacy-icon"><ShieldCheck size={24} aria-hidden="true" /></span>
-          <div><h2 id="privacy-title">Privacy</h2><p>Requirement drafts are saved in this browser. You can clear them in the workspace. This version does not upload or store assignment documents or ZIP files.</p></div>
-          <span className="privacy-local"><LockKeyhole size={16} aria-hidden="true" /> Saved on this device</span>
+          <div><h2 id="privacy-title">Privacy</h2><p>Requirement drafts stay in this browser. Selected ZIPs are sent to the application server for temporary inspection. Uploaded programs are never run.</p></div>
+          <span className="privacy-local"><LockKeyhole size={16} aria-hidden="true" /> Drafts saved on this device</span>
         </div>
       </section>
     </main>
