@@ -1,0 +1,9 @@
+﻿var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGet("/api/health", () => TypedResults.Ok(new { status = "ok" }));
+
+app.Run();
+
+// Gives the integration test a reference to this application's entry point.
+public partial class Program { }

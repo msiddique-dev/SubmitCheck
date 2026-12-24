@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/SubmitCheck.Api/SubmitCheck.Api.csproj" />
+    <Project Path="backend/SubmitCheck.Tests/SubmitCheck.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,49 @@
+# Local dependency caches and tooling files
+/.local/
+
+# Frontend dependencies and generated files
+node_modules/
+dist/
+build/
+out/
+coverage/
+.vite/
+.vitest/
+*.tsbuildinfo
+*.local
+
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+TestResults/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Local agent state and temporary files
+/.agents/
+/.codex/
+/.aws/
+*.log
+*.tmp
+*.swp
+~$*
+
+# Sample inputs stay local unless explicitly added
+/samples/*
+!/samples/README.md
+
+Thumbs.db
+.DS_Store
