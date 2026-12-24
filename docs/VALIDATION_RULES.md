@@ -1,6 +1,6 @@
 # Validation rule contract
 
-The Phase 2 editor creates reviewable requirements. A later ZIP validator can apply the semantics below to an archive.
+The editor creates reviewable requirements. The [validation engine](VALIDATION_ENGINE.md) applies the semantics below to the confirmed checklist and inspected archive metadata.
 
 Each `Rule` has an `id`, a `kind`, a human-readable `label`, a typed `config`, a `severity` and a `source`. The `kind` discriminates the union and determines the configuration. The editor displays `error` as **Required** and `warning` as **Advisory**. `source` records where the rule originated and currently supports `manual` and `sample`. Editing a sample preserves its origin. Sample rows are marked individually when manual and sample rules appear together. A future proposal source can add evidence and provenance without changing the configuration for existing kinds.
 

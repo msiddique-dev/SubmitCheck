@@ -8,7 +8,7 @@ SubmitCheck is an academic submission validator in development. The planned work
 
 ## Development status
 
-**Phase 3 — ZIP inspection.** Build and confirm a checklist, then explore an uploaded ZIP before assignment-rule matching is available.
+**Phase 4 — deterministic validation.** Confirm a checklist, inspect a ZIP, and run all configured packaging checks with actionable explanations.
 
 ### Implemented
 
@@ -16,14 +16,14 @@ SubmitCheck is an academic submission validator in development. The planned work
 - Ten rule types with add, edit, delete, review, and confirmation. Duplicate and conflicting rules are flagged before saving.
 - Browser storage for the checklist and its confirmation, with a clear action and recovery from invalid saved data.
 - ZIP upload with browse and drag-and-drop, bounded server-side inspection, and a mobile-friendly folder explorer. It shows file sizes, extensions, empty files, duplicate contents, and nested archive entries.
+- Client-side validation for all ten requirement types, with outcome counts, filters, suggested corrections, and related paths. Revalidate a confirmed checklist against the current inspection without uploading again.
 - An ASP.NET Core `GET /api/health` endpoint that returns HTTP `200` and `{"status":"ok"}`.
 - A local Vite proxy, visible API status, and automated tests for the editor model and health checks.
 
 ### Planned for the MVP
 
 - Extract proposed packaging requirements from text-based PDFs and show supporting excerpts for review.
-- Validate naming conventions, required files and folders, extensions, and archive size and file-count limits against the confirmed checklist.
-- Provide downloadable reports with passed checks, failures, warnings, unresolved requirements, and suggested corrections. Support revalidation after edits.
+- Provide a dedicated Results step and downloadable reports.
 
 Optional AI-assisted extraction is a later milestone. Manual entry will remain available and the core workflow will require no paid AI service.
 
@@ -90,9 +90,9 @@ Start Vite in a second terminal at the repository root.
 npm.cmd --prefix frontend run dev
 ```
 
-Open [the frontend](http://127.0.0.1:5173/) and choose **Start checking** or **Try sample requirements**. Review and confirm the checklist, then choose **Continue to submission** to upload one ZIP. The development footer shows the API connection. Press `Ctrl+C` in each terminal to stop the servers.
+Open [the frontend](http://127.0.0.1:5173/) and choose **Start checking** or **Try sample requirements**. Confirm the checklist, choose **Continue to submission**, upload a ZIP, and select **Run validation**. Press `Ctrl+C` in each terminal to stop the servers.
 
-Generate the fictional demo ZIPs using `./samples/New-DemoArchives.ps1`. See [samples](samples/README.md) and the [inspection API and limits](docs/ARCHIVE_INSPECTION.md).
+Generate the ten fictional validation ZIPs using `py -3.14 samples/generate_validation_demos.py` with ReportLab installed. Start with `samples/validation-generated/all-checks-passed/23F-1234_A4.zip` and the default sample checklist. See [sample setup](samples/README.md), the [inspection API](docs/ARCHIVE_INSPECTION.md), and the [validation engine](docs/VALIDATION_ENGINE.md).
 
 ### Build and run automated tests
 
@@ -108,18 +108,18 @@ dotnet test SubmitCheck.slnx --no-build
 1. **Complete:** Verify the local application foundation.
 2. **Complete:** Add the manual rule format, editor, and confirmation.
 3. **Complete:** Inspect ZIPs and display archive findings.
-4. **Planned:** Match ZIP contents against confirmed rules and implement reports and revalidation.
-5. **Planned:** Evaluate instruction PDF extraction, end-to-end testing, and CI. Optional AI extraction follows the core workflow.
+4. **Complete:** Match ZIP contents against confirmed rules and support revalidation.
+5. **Planned:** Add the Results step and downloadable reports. Evaluate instruction PDF extraction and CI. Optional AI extraction follows the core workflow.
 
 See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md), [rule contract](docs/VALIDATION_RULES.md), and [Git workflow](docs/DEVELOPMENT_WORKFLOW.md).
 
 ## Privacy and security
 
-Requirement drafts stay in browser storage and can be cleared from the workspace. ZIPs are sent to the application API for temporary processing. The app buffers the compressed archive in memory within the configured limits, streams each entry, and never executes uploaded programs or extracts entries to disk. The browser loses its inspection when the page reloads.
+Requirement drafts stay in browser storage and can be cleared from the workspace. ZIPs are sent to the application API for temporary processing. The app buffers the compressed archive in memory within the configured limits, streams each entry, and never executes uploaded programs or extracts entries to disk. Validation stays in the browser and uses the returned metadata. Reloading clears the inspection and its validation report.
 
 ## Current limitations
 
-Requirements and Submission are active. Assignment-rule validation, reporting, PDF processing, and AI integration remain planned. The example checks on the home page illustrate future rule matching on a fictional submission.
+Requirements, Submission, and Validation are active. The Results step, downloadable reports, PDF requirement extraction, and AI integration remain planned. Passing configured packaging checks does not guarantee academic correctness, marks, or acceptance.
 
 ## Author
 

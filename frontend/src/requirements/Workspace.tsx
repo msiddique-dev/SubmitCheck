@@ -1,8 +1,12 @@
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ClipboardList, FlaskConical, LockKeyhole, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Submission } from '../archives/Submission'
+import type { ArchiveInspection } from '../archives/archiveApi'
 import { useArchiveSession } from '../archives/useArchiveSession'
 import { Dialog } from '../components/Dialog'
+import { ValidationView } from '../validation/ValidationView'
+import { validateArchive } from '../validation/engine'
+import type { ValidationReport } from '../validation/engine'
 import {
   confirmRequirements, emptyRequirements, readRequirements, removeRule,
   sampleRequirements, saveRule, writeRequirements,
@@ -16,26 +20,45 @@ import type { Rule } from './rules'
 type OpenDialog = { kind: 'editor'; rule?: Rule } | { kind: 'clear' } | { kind: 'sample' }
 
 const progressSteps = ['Requirements', 'Submission', 'Validation', 'Results']
+const stepDescriptions = [
+  'Build the checklist your assignment submission needs to meet.',
+  'Upload your ZIP and inspect the files before running your checklist.',
+  'Compare the inspected ZIP with your confirmed requirements.',
+]
 
-export function Workspace({ sampleRequested, workspaceHash, submissionRequested, submissionHash }: {
-  sampleRequested: boolean; workspaceHash: string; submissionRequested: boolean; submissionHash: string
+interface Run {
+  archive: ArchiveInspection
+  rules: readonly Rule[]
+  report: ValidationReport
+}
+
+export function Workspace({ sampleRequested, workspaceHash, submissionRequested, submissionHash, validationRequested, validationHash }: {
+  sampleRequested: boolean; workspaceHash: string; submissionRequested: boolean; submissionHash: string;
+  validationRequested: boolean; validationHash: string
 }) {
   const [saved] = useState(() => readRequirements())
   const [requirements, setRequirements] = useState(saved.state)
   const [reviewing, setReviewing] = useState(saved.state.confirmed)
+  const [run, setRun] = useState<Run | null>(null)
   const [notice, setNotice] = useState(saved.notice)
   const [announcement, setAnnouncement] = useState('')
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const addButton = useRef<HTMLButtonElement>(null)
   const { rules, confirmed } = requirements
-  const showingSubmission = confirmed && submissionRequested
-  const archiveSession = useArchiveSession(showingSubmission)
-  const wasShowingSubmission = useRef(showingSubmission)
-  const hasSample = rules.some((rule) => rule.source === 'sample')
   const issue = ruleSetIssue(rules)
+  const checklistReady = confirmed && rules.length > 0 && !issue
+  const showingSubmission = checklistReady && submissionRequested
+  const archiveSession = useArchiveSession(showingSubmission, () => setRun(null))
+  const archive = archiveSession.upload.status === 'inspected' ? archiveSession.upload.archive : null
+  const currentRun = checklistReady && run && run.archive === archive && run.rules === rules ? run : null
+  const showingValidation = validationRequested && currentRun !== null
+  const pastRequirements = showingSubmission || showingValidation
+  const wasPastRequirements = useRef(pastRequirements)
+  const hasSample = rules.some((rule) => rule.source === 'sample')
 
   const update = useCallback((next: RequirementState, message: string) => {
+    setRun(null)
     setRequirements(next)
     setAnnouncement(message)
     setNotice(writeRequirements(next) ? undefined : 'Browser storage is unavailable. Changes may be lost on refresh.')
@@ -49,10 +72,17 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
   }, [sampleRequested, saved, update, workspaceHash])
 
   useEffect(() => {
-    if (submissionRequested && !confirmed) window.location.replace(workspaceHash)
-    if (wasShowingSubmission.current && !showingSubmission) title.current?.focus()
-    wasShowingSubmission.current = showingSubmission
-  }, [confirmed, showingSubmission, submissionRequested, workspaceHash])
+    if (submissionRequested && !checklistReady) window.location.replace(workspaceHash)
+    if (validationRequested && !showingValidation) window.location.replace(checklistReady ? submissionHash : workspaceHash)
+    if (wasPastRequirements.current && !pastRequirements) title.current?.focus()
+    wasPastRequirements.current = pastRequirements
+  }, [checklistReady, pastRequirements, showingValidation, submissionHash, submissionRequested, validationRequested, workspaceHash])
+
+  function runValidation() {
+    if (!checklistReady || !archive) return
+    setRun({ archive, rules, report: validateArchive(rules, archive) })
+    window.location.hash = validationHash
+  }
 
   function changeView(review: boolean) {
     setReviewing(review)
@@ -77,8 +107,9 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
     if (next) update(next, 'Requirements confirmed.')
   }
 
-  const currentStep = showingSubmission ? 1 : 0
-  const stageStatus = [confirmed ? 'Confirmed' : 'Current step', showingSubmission ? 'Current step' : confirmed ? 'Available' : 'After confirmation', 'Upcoming', 'Upcoming']
+  const currentStep = showingValidation ? 2 : showingSubmission ? 1 : 0
+  const stageStatus = [confirmed ? 'Confirmed' : 'Current step', showingSubmission ? 'Current step' : archive ? 'Inspected' : confirmed ? 'Available' : 'After confirmation',
+    showingValidation ? 'Current step' : checklistReady && archive ? 'Available' : 'After inspection', 'Upcoming']
   const stages = progressSteps.map((step, index) => (
     <li className={index === currentStep ? 'current-step' : undefined} key={step} aria-current={index === currentStep ? 'step' : undefined}>
       <span className="step-index" aria-hidden="true">{index + 1}</span>
@@ -91,7 +122,7 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
       <a className="back-link" href="#"><ArrowLeft size={16} aria-hidden="true" /> Back to home</a>
       <div className="workspace-intro">
         <h1>Submission workspace</h1>
-        <p>Build the checklist your assignment submission needs to meet.</p>
+        <p>{stepDescriptions[currentStep]}</p>
       </div>
 
       <ol className="progress-steps wide-progress" aria-label="Submission progress">{stages}</ol>
@@ -99,7 +130,7 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
         <summary>
           <span className="compact-step">
             <span>Step {currentStep + 1} of {progressSteps.length}</span>
-            <strong>{progressSteps[currentStep]}{!showingSubmission && confirmed && ' · Confirmed'}</strong>
+            <strong>{progressSteps[currentStep]}{currentStep === 0 && confirmed && ' · Confirmed'}</strong>
           </span>
           <span className="compact-expand">All stages <ChevronDown size={16} aria-hidden="true" /></span>
           <progress className="progress-track" max={progressSteps.length} value={currentStep + 1} aria-hidden="true" />
@@ -107,8 +138,10 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
         <ol className="progress-steps" aria-label="Submission progress">{stages}</ol>
       </details>
 
-      {showingSubmission ? (
-        <Submission session={archiveSession} onBack={() => { window.location.hash = workspaceHash }} />
+      {showingValidation && currentRun ? (
+        <ValidationView report={currentRun.report} submissionHash={submissionHash} workspaceHash={workspaceHash} />
+      ) : showingSubmission ? (
+        <Submission session={archiveSession} onBack={() => { window.location.hash = workspaceHash }} onValidate={runValidation} />
       ) : (
         <>
           <section className="requirements-panel" aria-labelledby="requirements-title">

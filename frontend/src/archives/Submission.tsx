@@ -1,11 +1,13 @@
-import { ArrowLeft, FileArchive, LoaderCircle, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileArchive, LoaderCircle, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ArchiveExplorer } from './ArchiveExplorer'
 import { formatBytes } from './archiveApi'
 import type { useArchiveSession } from './useArchiveSession'
 import './archives.css'
 
-export function Submission({ session, onBack }: { session: ReturnType<typeof useArchiveSession>; onBack: () => void }) {
+export function Submission({ session, onBack, onValidate }: {
+  session: ReturnType<typeof useArchiveSession>; onBack: () => void; onValidate: () => void
+}) {
   const { upload, limit, select, remove, retryLimit } = session
   const input = useRef<HTMLInputElement>(null)
   const browse = useRef<HTMLButtonElement>(null)
@@ -26,7 +28,7 @@ export function Submission({ session, onBack }: { session: ReturnType<typeof use
       <div className="panel-heading">
         <div>
           <h2 id="submission-title" ref={heading} tabIndex={-1}>Submission</h2>
-          <p>Inspect your ZIP’s files, folder structure, and contents before validation.</p>
+          <p>{upload.status === 'inspected' ? 'Review the archive or run your confirmed checklist.' : 'Choose one ZIP to start inspection.'}</p>
         </div>
         <button className="button button-secondary" type="button" onClick={onBack}><ArrowLeft size={17} aria-hidden="true" /> Back to requirements</button>
       </div>
@@ -40,9 +42,12 @@ export function Submission({ session, onBack }: { session: ReturnType<typeof use
 
         {upload.status === 'inspected' ? (
           <>
-            <div className="submission-archive-actions actions">
-              <button className="button button-secondary" disabled={!available} type="button" onClick={() => input.current?.click()}><Upload size={17} aria-hidden="true" /> Replace archive</button>
-              <button className="button button-quiet" type="button" onClick={clearUpload}><Trash2 size={17} aria-hidden="true" /> Remove archive</button>
+            <div className="submission-archive-actions">
+              <div className="actions submission-file-actions">
+                <button className="button button-secondary" disabled={!available} type="button" onClick={() => input.current?.click()}><Upload size={17} aria-hidden="true" /> Replace archive</button>
+                <button className="button button-quiet" type="button" onClick={clearUpload}><Trash2 size={17} aria-hidden="true" /> Remove archive</button>
+              </div>
+              <button className="button button-primary" type="button" onClick={onValidate}>Run validation <ArrowRight size={17} aria-hidden="true" /></button>
             </div>
             <p className="sr-only" role="status">Inspection complete.</p>
             <ArchiveExplorer archive={upload.archive} />

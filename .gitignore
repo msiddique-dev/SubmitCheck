@@ -45,6 +45,7 @@ TestResults/
 /samples/*
 !/samples/README.md
 !/samples/New-DemoArchives.ps1
+!/samples/generate_validation_demos.py
 
 Thumbs.db
 .DS_Store

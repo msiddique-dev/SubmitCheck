@@ -9,7 +9,7 @@ type Upload = { status: 'idle' }
 
 type Limit = { status: 'loading' } | { status: 'unavailable' } | { status: 'ready'; bytes: number }
 
-export function useArchiveSession(active: boolean) {
+export function useArchiveSession(active: boolean, onArchiveChange: () => void) {
   const [limit, setLimit] = useState<Limit>({ status: 'loading' })
   const [limitAttempt, setLimitAttempt] = useState(0)
   const [upload, setUpload] = useState<Upload>({ status: 'idle' })
@@ -28,6 +28,7 @@ export function useArchiveSession(active: boolean) {
   useEffect(() => () => request.current?.abort(), [])
 
   function remove() {
+    onArchiveChange()
     request.current?.abort()
     request.current = null
     setUpload({ status: 'idle' })
@@ -35,6 +36,7 @@ export function useArchiveSession(active: boolean) {
 
   async function select(files: File[]) {
     if (!files.length || limit.status !== 'ready') return
+    onArchiveChange()
     request.current?.abort()
     request.current = null
 

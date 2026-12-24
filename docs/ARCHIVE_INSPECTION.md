@@ -1,6 +1,6 @@
 # ZIP archive inspection
 
-Confirm a checklist and choose **Continue to submission**. The React workspace sends one selected archive through the same-origin Vite proxy to the ASP.NET Core API. Checklist rules stay in the browser. Inspection reports archive metadata and findings. Matching an archive against assignment rules is Phase 4 work.
+Confirm a checklist and choose **Continue to submission**. The React workspace sends one selected archive through the same-origin Vite proxy to the ASP.NET Core API. Checklist rules stay in the browser. Inspection reports archive metadata and findings. [Validation](VALIDATION_ENGINE.md) compares the confirmed checklist with that metadata in the browser.
 
 ## API
 
