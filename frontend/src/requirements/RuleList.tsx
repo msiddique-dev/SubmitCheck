@@ -14,7 +14,7 @@ type RuleListProps = { rules: readonly Rule[] } & (
 )
 
 export function RuleList({ rules, onEdit, onDelete }: RuleListProps) {
-  const showSampleBadges = rules.some((rule) => rule.source === 'manual')
+  const showSampleBadges = rules.some((rule) => rule.source !== 'sample')
 
   return (
     <ul className="rule-list" aria-label="Requirements">
@@ -27,6 +27,7 @@ export function RuleList({ rules, onEdit, onDelete }: RuleListProps) {
             <div className="rule-copy">
               <h3>{rule.label}</h3>
               <p>{description}</p>
+              {rule.pdfSource && <p className="rule-source">{rule.pdfSource.filename} · Page {rule.pdfSource.page}</p>}
             </div>
             <div className="rule-tags">
               <span className={rule.severity === 'error' ? 'badge badge-required' : 'badge badge-advisory'}>{rule.severity === 'error' ? 'Required' : 'Advisory'}</span>
