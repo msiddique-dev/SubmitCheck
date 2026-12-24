@@ -44,6 +44,7 @@ TestResults/
 # Sample inputs stay local unless explicitly added
 /samples/*
 !/samples/README.md
+!/samples/New-DemoArchives.ps1
 
 Thumbs.db
 .DS_Store
