@@ -1,4 +1,4 @@
-import { Archive, ChevronRight, File, FileArchive, Folder, FolderOpen } from 'lucide-react'
+import { Archive, ChevronRight, File, FileArchive, Folder, FolderOpen, Search } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { formatBytes } from './archiveApi'
 import type { ArchiveEntry, ArchiveInspection } from './archiveApi'
@@ -58,7 +58,8 @@ function Findings({ archive }: { archive: ArchiveInspection }) {
   const { emptyFiles, duplicateGroups, warnings } = archive
   return (
     <section className="archive-findings" aria-labelledby="findings-title">
-      <h3 id="findings-title">Inspection findings</h3>
+      <h3 id="findings-title"><Search size={17} aria-hidden="true" /> Inspection findings</h3>
+      <p>Archive observations are shown here. Your checklist is evaluated in Validation.</p>
       {!emptyFiles.length && !duplicateGroups.length && !warnings.length && <p>No empty files, duplicate contents, or nested archives were found.</p>}
       {emptyFiles.length > 0 && <details>
         <summary>Empty files <span className="badge badge-advisory">{emptyFiles.length}</span></summary>

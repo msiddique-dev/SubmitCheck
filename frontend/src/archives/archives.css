@@ -22,7 +22,8 @@
 .upload-error .text-button { min-height: 2.75rem; }
 .submission-privacy { display: flex; align-items: flex-start; gap: .6rem; padding: .9rem 1.25rem; border-top: 1px solid var(--color-line); color: #475569; font-size: .8125rem; }
 .submission-privacy svg { color: var(--color-brand-hover); }
-.submission-archive-actions { justify-content: flex-end; margin-bottom: .85rem; }
+.submission-archive-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; margin-bottom: .85rem; }
+.submission-file-actions { gap: .5rem; }
 
 .archive-results { display: grid; gap: 1rem; min-width: 0; }
 .archive-overview { display: flex; gap: .8rem; align-items: center; padding: 1rem; border: 1px solid var(--color-line); background: var(--color-canvas); border-radius: .625rem; }
@@ -49,9 +50,11 @@
 .archive-empty-folder { padding: .55rem 1rem; color: #475569; font-size: .8125rem; }
 .archive-extensions ul { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
 .archive-extensions li { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
-.archive-findings { display: grid; gap: .45rem; }
+.archive-findings { display: grid; gap: .55rem; padding: .85rem; background: var(--color-canvas); border: 1px solid var(--color-line); border-radius: .6rem; }
+.archive-findings h3 { display: flex; align-items: center; gap: .5rem; }
+.archive-findings h3 svg { color: var(--color-brand-hover); }
 .archive-findings p, .archive-findings details { color: #475569; font-size: .875rem; overflow-wrap: anywhere; }
-.archive-findings details { border: 1px solid var(--color-line); border-radius: .45rem; }
+.archive-findings details { background: white; border: 1px solid var(--color-line); border-radius: .45rem; }
 .archive-findings summary { padding: .55rem .75rem; cursor: pointer; color: var(--color-ink); font-weight: 640; }
 .archive-findings summary .badge { margin-left: .25rem; }
 .archive-findings details > ul, .archive-findings details > ol { padding: .3rem 1rem .75rem 2rem; }
@@ -64,7 +67,9 @@
   .submission-body { padding: .9rem; }
   .submission-drop { padding-block: 1.8rem; }
   .submission-privacy { padding-inline: .9rem; }
-  .submission-archive-actions { justify-content: flex-start; }
+  .submission-archive-actions { align-items: stretch; flex-direction: column-reverse; }
+  .submission-file-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .submission-file-actions .button { padding-inline: .35rem; min-height: 2.75rem; font-size: .75rem; }
   .archive-entry-name { flex-basis: 7rem; }
   .archive-branch-nested { margin-inline-start: .35rem; }
   .archive-tree-row { min-height: 2.75rem; }

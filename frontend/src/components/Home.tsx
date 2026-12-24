@@ -6,7 +6,7 @@ import {
 const steps = [
   { title: 'Define your requirements', detail: 'Add the submission rules from your assignment brief, then review and confirm them.', icon: PencilLine, ready: true },
   { title: 'Add your submission', detail: 'Upload your ZIP to explore folders, file sizes, and findings such as empty files.', icon: Upload, ready: true },
-  { title: 'Review potential issues', detail: 'Compare the archive against your confirmed rules and see what needs a fix.', icon: ListChecks, ready: false },
+  { title: 'Review potential issues', detail: 'Compare the archive against your confirmed rules and see what needs a fix.', icon: ListChecks, ready: true },
 ]
 
 const checkGroups = [
@@ -47,7 +47,7 @@ function SubmissionPreview() {
             </ul>
           </div>
         </div>
-        <div className="preview-note"><BookOpen size={15} aria-hidden="true" /> Fictional assignment · Example of future rule matching</div>
+        <div className="preview-note"><BookOpen size={15} aria-hidden="true" /> Fictional assignment · Illustrative check results</div>
       </div>
     </figure>
   )
@@ -86,7 +86,7 @@ export function Home({ workspaceHash, sampleHash }: { workspaceHash: string; sam
 
       <section className="home-section shell" id="supported-checks" aria-labelledby="checks-title">
         <h2 id="checks-title">Supported checks</h2>
-        <p className="section-intro">Define these requirements and inspect your ZIP. Matching its contents against your checklist is planned.</p>
+        <p className="section-intro">Define these requirements, inspect your ZIP, and compare it with the confirmed checklist.</p>
         <ul className="home-grid checks-list">
           {checkGroups.map(({ title, detail, icon: Icon }) => (
             <li key={title} className="check-group">

@@ -7,6 +7,7 @@ import { Workspace } from './requirements/Workspace'
 const workspaceHash = '#/requirements'
 const sampleHash = '#/requirements/sample'
 const submissionHash = '#/submission'
+const validationHash = '#/validation'
 
 function subscribeToHash(callback: () => void) {
   window.addEventListener('hashchange', callback)
@@ -16,17 +17,18 @@ function subscribeToHash(callback: () => void) {
 export default function App() {
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash)
   const submission = hash === submissionHash
-  const workspace = hash === workspaceHash || hash === sampleHash || submission
+  const validation = hash === validationHash
+  const workspace = hash === workspaceHash || hash === sampleHash || submission || validation
   const previousPage = useRef(workspace)
 
   useEffect(() => {
-    document.title = submission ? 'Submission | SubmitCheck' : workspace ? 'Requirements | SubmitCheck' : 'SubmitCheck'
+    document.title = validation ? 'Validation | SubmitCheck' : submission ? 'Submission | SubmitCheck' : workspace ? 'Requirements | SubmitCheck' : 'SubmitCheck'
     if (previousPage.current === workspace) return
     previousPage.current = workspace
     if (!workspace && window.location.hash && window.location.hash !== '#') return
     window.scrollTo(0, 0)
     document.getElementById('content')?.focus({ preventScroll: true })
-  }, [workspace, submission])
+  }, [workspace, submission, validation])
 
   return (
     <div className="site">
@@ -56,7 +58,8 @@ export default function App() {
       </header>
       {workspace
         ? <Workspace sampleRequested={hash === sampleHash} workspaceHash={workspaceHash}
-            submissionRequested={submission} submissionHash={submissionHash} />
+            submissionRequested={submission} submissionHash={submissionHash}
+            validationRequested={validation} validationHash={validationHash} />
         : <Home workspaceHash={workspaceHash} sampleHash={sampleHash} />}
       <footer className="site-footer">
         <div className="shell footer-inner">
