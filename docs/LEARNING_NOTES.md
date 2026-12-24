@@ -19,3 +19,11 @@
 2. Add the requirement. The parser normalizes `CPP` to `.cpp`, converts the count to an integer, and returns inline errors if either value is invalid.
 3. Compare it against the existing list. If it fits, React displays the new list and the browser saves it as an unconfirmed draft.
 4. Review and confirm the complete checklist. An add, edit, or delete clears that confirmation because the checklist has changed.
+
+## Follow a ZIP through the application
+
+1. **HTTP POST and multipart data.** React puts the selected `File` into `FormData` and uses `fetch` to send it. A POST carries the file in its request body. The browser supplies the multipart boundary so the server can find the file section.
+2. **REST endpoint and dependency injection.** ASP.NET Core maps `POST /api/archives/inspect` to a minimal endpoint. The framework supplies its configured `ArchiveInspector` service. The endpoint handles HTTP and the service handles archive-specific work.
+3. **Streams and asynchronous C#.** `ReadAsync` fills a reusable buffer one chunk at a time while supporting cancellation when a request is interrupted. The compressed ZIP needs bounded seekable memory because its directory lives at the end. Expanded file contents pass through a small buffer and are released as the inspector moves on.
+4. **ZIP structure and duplicate identification.** The ZIP directory identifies entries and compression. The inspector checks those records, counts the bytes it actually reads, and checks CRC for corruption. Files with the same measured length and SHA-256 digest are grouped as duplicate content, even when their names differ.
+5. **Frontend integration.** The API returns JSON with safe names, sizes, and findings. React builds the folder tree from that metadata. Loading, rejection, and success map to different UI states. The archive and inspection are cleared on refresh while the checklist can be restored.

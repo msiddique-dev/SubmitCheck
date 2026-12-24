@@ -13,9 +13,15 @@ Vitest covers how the frontend interprets the response. xUnit and ASP.NET Core's
 - `App.tsx` uses the URL hash for simple navigation between the home page and workspace. Home section links remain regular anchors.
 - `Workspace.tsx` owns the rule list, confirmation, and active view. `RuleEditor.tsx` uses a native dialog and renders fields for the selected type. `RuleList.tsx` renders the same requirements in editing and review modes.
 - `rules.ts` parses drafts into typed rules and checks rule sets for duplicates and contradictions. `requirementState.ts` applies edits, confirmation, and versioned storage. These functions can be tested independently of the page.
-- The browser saves only requirement data and confirmation. A corrupted or incompatible snapshot opens an empty workspace with an explanatory notice. The editor can still operate in memory if storage is unavailable. The rule list does not go to the API in this phase.
+- The browser saves only requirement data and confirmation. A corrupted or incompatible snapshot opens an empty workspace with an explanatory notice. The editor can still operate in memory if storage is unavailable. Submission is available only after confirmation, and inspection metadata stays in the workspace's React state during step navigation. The archive is never included in the stored checklist.
 
 See [Validation rules](VALIDATION_RULES.md) for the contract and semantics.
+
+## Archive inspection
+
+`Submission` handles file selection and shows progress. `useArchiveSession` manages the pending request, retry, and results for both workspace steps. `archiveApi.ts` creates the multipart request. `ArchiveExplorer` renders the server metadata as a folder tree and findings.
+
+The API registers one `ArchiveInspector` service with validated limits and a shared concurrency gate. `ArchiveEndpoints` reads the multipart body directly into bounded temporary memory. `ZipLayout` checks structure before allocating ZIP entries. `ArchiveInspector` streams the entries, measures their size, verifies CRC, and computes SHA-256 digests for duplicate grouping. See [Archive inspection](ARCHIVE_INSPECTION.md) for the full API and memory model.
 
 ## Planned data flow
 
