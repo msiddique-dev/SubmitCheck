@@ -27,6 +27,10 @@ The API registers one `ArchiveInspector` service with validated limits and a sha
 
 `validateArchive` is a pure TypeScript function over confirmed rules and the in-memory inspection. It indexes filenames, folders, and extension matches, then returns one result per rule and an overall status. `Workspace` invalidates the report when its inputs change. `ValidationView` displays counts, filters, and corrections. The API is unchanged and rerunning validation does not upload the ZIP again. See [Validation engine](VALIDATION_ENGINE.md) for details.
 
+## Results and export
+
+The Results route reads the same run as Validation, with the compressed size, archive notices, and timestamp captured for that run. The shared view displays the live checklist and filters. `reportDocument.ts` builds a self-contained, escaped HTML document from the full run. Download uses a temporary Blob URL, and printing uses a temporary browser frame. Both reuse the engine's output. [Validation reports](VALIDATION_REPORTS.md)
+
 ## Planned data flow
 
 1. Read the instruction PDF within resource limits and return candidate rules and their source excerpts.

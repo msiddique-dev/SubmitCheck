@@ -163,7 +163,7 @@ function evaluateRule(rule: Rule, archive: ArchiveInspection, index: ReturnType<
       const count = archive.duplicateGroups.length
       return check(count === 0, 'No duplicate content groups', `${count} ${count === 1 ? 'group' : 'groups'} across ${fileCount(duplicates.length)}`,
         ['The inspection found no identical file contents.', 'The listed files share identical contents within their inspection groups.'],
-        'Review the duplicate groups in Submission and remove unneeded copies.', duplicates)
+        'Review the duplicate groups in Submission and check whether each file is needed for the assignment.', duplicates)
     }
   }
 
