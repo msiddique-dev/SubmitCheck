@@ -36,3 +36,9 @@
 4. **State management.** React owns the input snapshots and discards old results when either input changes. An unchanged inspection can be reused when a student edits and reconfirms the checklist.
 5. **Automated testing.** Small metadata fixtures let tests check exact count and size boundaries, mismatched names, advisory findings, and incomplete data. Real demo ZIPs can also be sent through ASP.NET and compared against the sample checklist.
 6. **Time and space complexity.** The engine builds its lookup maps once, then evaluates each rule against them. Time counts operations as the number of entries and rules grows. Space counts the paths and results kept in memory.
+
+## Turn a validation run into a report
+
+1. **Reuse the result.** Validation produces the rule outcomes and totals once. Results reads that same data along with the archive size and the time the run completed.
+2. **Build safe HTML.** Characters such as `<` and `&` in filenames must appear as text. The exporter replaces them with HTML entities before inserting them into the document.
+3. **Download or print.** A Blob gives the browser a downloadable copy. A temporary frame presents the same HTML to the print dialog. The print stylesheet guides page breaks and the export includes every check independently of the screen filter.
