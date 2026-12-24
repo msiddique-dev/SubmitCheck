@@ -47,7 +47,7 @@ function SubmissionPreview() {
             </ul>
           </div>
         </div>
-        <div className="preview-note"><BookOpen size={15} aria-hidden="true" /> Fictional assignment · ZIP inspection is upcoming</div>
+        <div className="preview-note"><BookOpen size={15} aria-hidden="true" /> Fictional assignment · Preview of planned ZIP inspection</div>
       </div>
     </figure>
   )
@@ -65,7 +65,6 @@ export function Home({ workspaceHash, sampleHash }: { workspaceHash: string; sam
             <a className="button button-primary" href={workspaceHash}>Start checking <ArrowRight size={17} aria-hidden="true" /></a>
             <a className="button button-secondary" href={sampleHash}>Try sample requirements</a>
           </div>
-          <p className="hero-note"><span className="status-dot" data-status="connected" aria-hidden="true" /> Manual requirements editor available</p>
         </div>
         <SubmissionPreview />
       </section>

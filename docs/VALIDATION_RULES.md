@@ -2,7 +2,7 @@
 
 The Phase 2 editor creates reviewable requirements. A later ZIP validator can apply the semantics below to an archive.
 
-Each `Rule` has an `id`, a `kind`, a human-readable `label`, a typed `config`, a `severity` and a `source`. The `kind` discriminates the union and determines the configuration. `severity` is `error` for a required fix or `warning` for an issue to review. `source` records where the rule originated and currently supports `manual` and `sample`. Editing a sample preserves its origin. A future proposal source can add evidence and provenance without changing the configuration for existing kinds.
+Each `Rule` has an `id`, a `kind`, a human-readable `label`, a typed `config`, a `severity` and a `source`. The `kind` discriminates the union and determines the configuration. The editor displays `error` as **Required** and `warning` as **Advisory**. `source` records where the rule originated and currently supports `manual` and `sample`. Editing a sample preserves its origin. Sample rows are marked individually when manual and sample rules appear together. A future proposal source can add evidence and provenance without changing the configuration for existing kinds.
 
 | `kind` | `config` | Meaning |
 | --- | --- | --- |

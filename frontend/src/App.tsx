@@ -61,7 +61,7 @@ export default function App() {
             <img src="/submitcheck.svg" width="27" height="27" alt="" />
             SubmitCheck
           </a>
-          <ApiStatus />
+          {import.meta.env.DEV && <ApiStatus />}
         </div>
       </footer>
     </div>

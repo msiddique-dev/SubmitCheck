@@ -14,6 +14,8 @@ type RuleListProps = { rules: readonly Rule[] } & (
 )
 
 export function RuleList({ rules, onEdit, onDelete }: RuleListProps) {
+  const showSampleBadges = rules.some((rule) => rule.source === 'manual')
+
   return (
     <ul className="rule-list" aria-label="Requirements">
       {rules.map((rule) => {
@@ -27,18 +29,30 @@ export function RuleList({ rules, onEdit, onDelete }: RuleListProps) {
               <p>{description}</p>
             </div>
             <div className="rule-tags">
-              <span className={rule.severity === 'error' ? 'badge badge-error' : 'badge badge-warning'}>{rule.severity === 'error' ? 'Error' : 'Warning'}</span>
-              {rule.source === 'sample' && <span className="badge sample-badge">Sample</span>}
+              <span className={rule.severity === 'error' ? 'badge badge-required' : 'badge badge-advisory'}>{rule.severity === 'error' ? 'Required' : 'Advisory'}</span>
+              {showSampleBadges && rule.source === 'sample' && <span className="badge sample-badge">Sample</span>}
             </div>
             {onEdit && onDelete && (
               <div className="rule-actions">
-                <button className="icon-button" type="button" aria-label={`Edit ${rule.label.toLowerCase()} ${description}`} title="Edit requirement" onClick={() => onEdit(rule)}><Pencil size={17} aria-hidden="true" /></button>
-                <button className="icon-button icon-danger" type="button" aria-label={`Delete ${rule.label.toLowerCase()} ${description}`} title="Delete requirement" onClick={() => onDelete(rule)}><Trash2 size={17} aria-hidden="true" /></button>
+                <button className="icon-button" type="button" aria-label={`Edit ${rule.label.toLowerCase()} ${description}`} title="Edit requirement" onClick={() => onEdit(rule)}><Pencil size={18} aria-hidden="true" /></button>
+                <button className="icon-button icon-danger" type="button" aria-label={`Delete ${rule.label.toLowerCase()} ${description}`} title="Delete requirement" onClick={() => onDelete(rule)}><Trash2 size={18} aria-hidden="true" /></button>
               </div>
             )}
           </li>
         )
       })}
     </ul>
+  )
+}
+
+export function RequirementSummary({ rules }: { rules: readonly Rule[] }) {
+  const required = rules.filter((rule) => rule.severity === 'error').length
+  const total = rules.length
+
+  return (
+    <p className="requirement-summary">
+      <strong>{total} {total === 1 ? 'requirement' : 'requirements'}</strong>
+      {total > 0 && <> · {required} required · {total - required} advisory</>}
+    </p>
   )
 }

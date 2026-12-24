@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ClipboardList, FileArchive, FlaskConical, LockKeyhole, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, ClipboardList, FlaskConical, LockKeyhole, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Dialog } from '../components/Dialog'
 import {
@@ -7,7 +7,7 @@ import {
 } from './requirementState'
 import type { RequirementState } from './requirementState'
 import { RuleEditor } from './RuleEditor'
-import { RuleList } from './RuleList'
+import { RequirementSummary, RuleList } from './RuleList'
 import { ruleSetIssue } from './rules'
 import type { Rule } from './rules'
 
@@ -64,6 +64,13 @@ export function Workspace({ sampleRequested, workspaceHash }: { sampleRequested:
     if (next) update(next, 'Requirements confirmed.')
   }
 
+  const stages = progressSteps.map((step, index) => (
+    <li className={index === 0 ? 'current-step' : undefined} key={step} aria-current={index === 0 ? 'step' : undefined}>
+      <span className="step-index" aria-hidden="true">{index + 1}</span>
+      <span className="step-text"><strong>{step}</strong><span>{index === 0 ? (confirmed ? 'Confirmed' : 'Current step') : 'Upcoming'}</span></span>
+    </li>
+  ))
+
   return (
     <main id="content" tabIndex={-1} className="shell workspace">
       <a className="back-link" href="#"><ArrowLeft size={16} aria-hidden="true" /> Back to home</a>
@@ -72,23 +79,25 @@ export function Workspace({ sampleRequested, workspaceHash }: { sampleRequested:
         <p>Build the checklist your assignment submission needs to meet.</p>
       </div>
 
-      <ol className="progress-steps" aria-label="Submission progress">
-        {progressSteps.map((step, index) => (
-          <li className={index === 0 ? 'current-step' : undefined} key={step} aria-current={index === 0 ? 'step' : undefined}>
-            <span className="step-index" aria-hidden="true">{index + 1}</span>
-            <span className="step-text"><strong>{step}</strong><span>{index === 0 ? (confirmed ? 'Confirmed' : 'Current step') : 'Upcoming'}</span></span>
-          </li>
-        ))}
-      </ol>
+      <ol className="progress-steps wide-progress" aria-label="Submission progress">{stages}</ol>
+      <details className="compact-progress">
+        <summary>
+          <span className="compact-step">
+            <span>Step 1 of {progressSteps.length}</span>
+            <strong>{progressSteps[0]}{confirmed && ' · Confirmed'}</strong>
+          </span>
+          <span className="compact-expand">All stages <ChevronDown size={16} aria-hidden="true" /></span>
+          <progress className="progress-track" max={progressSteps.length} value={1} aria-hidden="true" />
+        </summary>
+        <ol className="progress-steps" aria-label="Submission progress">{stages}</ol>
+      </details>
 
       <section className="requirements-panel" aria-labelledby="requirements-title">
         <div className="panel-heading">
           <div>
-            <div className="panel-title">
-              <h2 id="requirements-title" ref={title} tabIndex={-1}>{reviewing ? 'Review requirements' : 'Requirements'}</h2>
-              <span className="badge count-badge">{rules.length} {rules.length === 1 ? 'requirement' : 'requirements'}</span>
-            </div>
-            <p>{reviewing ? 'Check the values and severity before confirming your checklist.' : 'Add rules from your assignment brief, then review them together.'}</p>
+            <h2 id="requirements-title" ref={title} tabIndex={-1}>{reviewing ? 'Review requirements' : 'Requirements'}</h2>
+            <RequirementSummary rules={rules} />
+            <p>{reviewing ? 'Review each rule and its priority before confirming your checklist.' : 'Add rules from your assignment brief, then review them together.'}</p>
           </div>
           {!reviewing && (
             <button ref={addButton} className="button button-primary" type="button" onClick={() => setDialog({ kind: 'editor' })}>
@@ -98,8 +107,8 @@ export function Workspace({ sampleRequested, workspaceHash }: { sampleRequested:
         </div>
 
         {notice && <p className="panel-notice" role="status">{notice}</p>}
-        {confirmed && <p className="confirmed-banner"><Check size={18} aria-hidden="true" /> Requirements confirmed. Submission upload is upcoming.</p>}
-        {hasSample && <p className="sample-banner"><FlaskConical size={17} aria-hidden="true" /><span><strong>Fictional sample · Data Structures, Assignment 4.</strong> Sample rules are labelled and can be edited.</span></p>}
+        {confirmed && <p className="confirmed-banner"><Check size={18} aria-hidden="true" /> Requirements confirmed.</p>}
+        {hasSample && <p className="sample-banner"><FlaskConical size={17} aria-hidden="true" /><span><strong>Fictional sample · Data Structures, Assignment 4.</strong> You can edit or remove the example rules.</span></p>}
         {issue && <p className="panel-notice" role="alert">{issue}</p>}
 
         {rules.length > 0 ? (
@@ -143,7 +152,6 @@ export function Workspace({ sampleRequested, workspaceHash }: { sampleRequested:
 
       <div className="workspace-notes">
         <p><LockKeyhole size={16} aria-hidden="true" /> Requirements are saved in this browser.</p>
-        <p><FileArchive size={16} aria-hidden="true" /> ZIP upload and validation are upcoming.</p>
       </div>
       <p className="sr-only" role="status">{announcement}</p>
 

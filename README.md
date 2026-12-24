@@ -90,7 +90,7 @@ Start Vite in a second terminal at the repository root.
 npm.cmd --prefix frontend run dev
 ```
 
-Open [the frontend](http://127.0.0.1:5173/) and choose **Start checking** or **Try sample requirements**. The footer shows the API connection, and the [health endpoint](http://127.0.0.1:5129/api/health) is available directly. Press `Ctrl+C` in each terminal to stop the servers.
+Open [the frontend](http://127.0.0.1:5173/) and choose **Start checking** or **Try sample requirements**. The development footer shows the API connection, and the [health endpoint](http://127.0.0.1:5129/api/health) is available directly. Press `Ctrl+C` in each terminal to stop the servers.
 
 ### Build and run automated tests
 

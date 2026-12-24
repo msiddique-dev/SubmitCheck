@@ -5,14 +5,14 @@ import { draftFromRule, emptyDraft, parseRule, ruleKinds, ruleLabels } from './r
 import type { Rule, RuleKind, Severity } from './rules'
 
 const fieldDetails: Partial<Record<RuleKind, { label: string; example: string; help: string }>> = {
-  archiveName: { label: 'Archive filename', example: '23F-1234_A4.zip', help: 'Enter the full name, including .zip.' },
-  requiredFilename: { label: 'Filename', example: 'README.md', help: 'Matches the filename anywhere in the archive.' },
-  requiredExtension: { label: 'File extension', example: '.pdf', help: 'Requires at least one file with this extension.' },
-  minCount: { label: 'File extension', example: '.cpp', help: 'Counts matching files across all folders.' },
-  maxCount: { label: 'File extension', example: '.cpp', help: 'Counts matching files across all folders.' },
+  archiveName: { label: 'Archive filename', example: '23F-1234_A4.zip', help: 'Copy the exact ZIP name from your assignment brief, including .zip.' },
+  requiredFilename: { label: 'Filename', example: 'README.md', help: 'Use the filename without its folder path. It can appear anywhere in the ZIP.' },
+  requiredExtension: { label: 'File extension', example: '.pdf', help: 'Use this when the brief asks for at least one file of a specific type.' },
+  minCount: { label: 'File extension', example: '.cpp', help: 'All files with this extension count, including those in folders.' },
+  maxCount: { label: 'File extension', example: '.cpp', help: 'All files with this extension count, including those in folders.' },
   maxArchiveSize: { label: 'Maximum size in MB', example: '10', help: 'Use decimal megabytes. 1 MB equals 1,000,000 bytes.' },
   forbiddenExtension: { label: 'File extension', example: '.exe', help: 'Flags files with this extension anywhere in the archive.' },
-  requiredFolder: { label: 'Folder path', example: 'src or project/src', help: 'Enter a path from the archive root with forward slashes.' },
+  requiredFolder: { label: 'Folder path', example: 'project/src', help: 'Start at the top level of the ZIP and use / between folder names.' },
 }
 
 export function RuleEditor({ rule, onClose, onSave }: {
@@ -41,7 +41,7 @@ export function RuleEditor({ rule, onClose, onSave }: {
   }
 
   return (
-    <Dialog title={rule ? 'Edit requirement' : 'Add requirement'} subtitle="Choose a check and define what your submission must contain." onClose={onClose}>
+    <Dialog title={rule ? 'Edit requirement' : 'Add requirement'} subtitle="Choose a rule from your assignment brief and fill in its details." onClose={onClose}>
       <form className="rule-form" noValidate onSubmit={submit}>
         <div className="dialog-body form-fields">
           <div className="form-field">
@@ -67,9 +67,10 @@ export function RuleEditor({ rule, onClose, onSave }: {
               {count && (
                 <div className="form-field">
                   <label htmlFor="rule-count">{draft.kind === 'minCount' ? 'Minimum files' : 'Maximum files'}</label>
-                  <input id="rule-count" ref={limitRef} required value={draft.limit} inputMode="numeric" placeholder="3"
-                    aria-invalid={Boolean(errors.limit)} aria-describedby={errors.limit ? 'count-error' : undefined}
+                  <input id="rule-count" ref={limitRef} required value={draft.limit} inputMode="numeric" placeholder={draft.kind === 'minCount' ? '3' : '5'}
+                    aria-invalid={Boolean(errors.limit)} aria-describedby={errors.limit ? 'count-help count-error' : 'count-help'}
                     onChange={(event) => { setDraft({ ...draft, limit: event.target.value }); setErrors({ ...errors, limit: undefined, rule: undefined }) }} />
+                  <p id="count-help" className="field-help">Use a whole number, including zero.</p>
                   {errors.limit && <p id="count-error" className="field-error" role="alert">{errors.limit}</p>}
                 </div>
               )}
@@ -77,13 +78,13 @@ export function RuleEditor({ rule, onClose, onSave }: {
           )}
           {!field && <p className="field-help">{draft.kind === 'emptyFiles' ? 'Flags any file with a size of zero bytes.' : 'Flags files with identical contents, even if the names differ.'}</p>}
           <div className="form-field">
-            <label htmlFor="rule-severity">Severity</label>
+            <label htmlFor="rule-severity">Priority</label>
             <select id="rule-severity" value={draft.severity} aria-describedby="severity-help"
               onChange={(event) => setDraft({ ...draft, severity: event.target.value as Severity })}>
-              <option value="error">Error</option>
-              <option value="warning">Warning</option>
+              <option value="error">Required</option>
+              <option value="warning">Advisory</option>
             </select>
-            <p id="severity-help" className="field-help">Errors mark required fixes. Warnings flag issues for review.</p>
+            <p id="severity-help" className="field-help">Choose Required for rules your submission must meet. Choose Advisory for checks you want to review.</p>
           </div>
           {errors.rule && <p className="field-error form-error" role="alert">{errors.rule}</p>}
         </div>
