@@ -1,57 +1,69 @@
-﻿import { ClipboardCheck } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { checkApiHealth } from './apiHealth'
+import { ArrowRight } from 'lucide-react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { ApiStatus } from './components/ApiStatus'
+import { Home } from './components/Home'
+import { Workspace } from './requirements/Workspace'
 
-type Connection = 'checking' | 'connected' | 'unavailable'
+const workspaceHash = '#/requirements'
+const sampleHash = '#/requirements/sample'
 
-const connectionMessage: Record<Connection, string> = {
-  checking: 'Checking the API connection…',
-  connected: 'Connected to the SubmitCheck API.',
-  unavailable: 'The SubmitCheck API is unavailable. Start the API and try again.',
+function subscribeToHash(callback: () => void) {
+  window.addEventListener('hashchange', callback)
+  return () => window.removeEventListener('hashchange', callback)
 }
 
 export default function App() {
-  const [connection, setConnection] = useState<Connection>('checking')
-  const [attempt, setAttempt] = useState(0)
+  const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash)
+  const workspace = hash === workspaceHash || hash === sampleHash
+  const previousPage = useRef(workspace)
 
   useEffect(() => {
-    const controller = new AbortController()
-
-    async function checkConnection() {
-      try {
-        await checkApiHealth(controller.signal)
-        if (!controller.signal.aborted) setConnection('connected')
-      } catch {
-        if (!controller.signal.aborted) setConnection('unavailable')
-      }
-    }
-
-    void checkConnection()
-    return () => controller.abort()
-  }, [attempt])
+    document.title = workspace ? 'Requirements | SubmitCheck' : 'SubmitCheck'
+    if (previousPage.current === workspace) return
+    previousPage.current = workspace
+    if (!workspace && window.location.hash && window.location.hash !== '#') return
+    window.scrollTo(0, 0)
+    document.getElementById('content')?.focus({ preventScroll: true })
+  }, [workspace])
 
   return (
-    <main className="grid min-h-screen place-items-center bg-slate-50 px-4 py-12 text-slate-900">
-      <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8">
-        <ClipboardCheck aria-hidden="true" className="mb-4 size-8 text-indigo-600" />
-        <h1 className="text-3xl font-semibold tracking-tight">SubmitCheck</h1>
-        <p className="mt-2 text-slate-600">Check before you submit.</p>
-        <p role="status" className="mt-6 border-t border-slate-200 pt-5 text-sm font-medium">
-          {connectionMessage[connection]}
-        </p>
-        {connection === 'unavailable' && (
-          <button
-            type="button"
-            className="mt-4 rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-            onClick={() => {
-              setConnection('checking')
-              setAttempt((previous) => previous + 1)
-            }}
-          >
-            Retry connection
-          </button>
-        )}
-      </section>
-    </main>
+    <div className="site">
+      <a className="skip-link" href="#content" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('content')?.focus()
+      }}>Skip to content</a>
+      <header className={workspace ? 'site-header workspace-header' : 'site-header'}>
+        <div className="shell header-inner">
+          <a className="brand" href="#" aria-label="SubmitCheck home">
+            <img src="/submitcheck.svg" width="34" height="34" alt="" />
+            SubmitCheck
+          </a>
+          {!workspace && (
+            <>
+              <nav className="site-nav" aria-label="Main navigation">
+                <a href="#how-it-works">How it works</a>
+                <a href="#supported-checks">Supported checks</a>
+                <a href="#privacy">Privacy</a>
+              </nav>
+              <a className="button button-primary header-action" href={workspaceHash}>
+                Start checking <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            </>
+          )}
+        </div>
+      </header>
+      {workspace
+        ? <Workspace sampleRequested={hash === sampleHash} workspaceHash={workspaceHash} />
+        : <Home workspaceHash={workspaceHash} sampleHash={sampleHash} />}
+      <footer className="site-footer">
+        <div className="shell footer-inner">
+          <a className="brand footer-brand" href="#">
+            <img src="/submitcheck.svg" width="27" height="27" alt="" />
+            SubmitCheck
+          </a>
+          <ApiStatus />
+        </div>
+      </footer>
+    </div>
   )
 }
