@@ -42,3 +42,10 @@
 1. **Reuse the result.** Validation produces the rule outcomes and totals once. Results reads that same data along with the archive size and the time the run completed.
 2. **Build safe HTML.** Characters such as `<` and `&` in filenames must appear as text. The exporter replaces them with HTML entities before inserting them into the document.
 3. **Download or print.** A Blob gives the browser a downloadable copy. A temporary frame presents the same HTML to the print dialog. The print stylesheet guides page breaks and the export includes every check independently of the screen filter.
+
+## Turn assignment text into reviewed requirements
+
+1. **Parse the PDF.** PdfPig reads the text already encoded in each page. A photo of text needs OCR or manual reading.
+2. **Connect the browser and API.** A multipart POST carries the selected PDF to the application. The JSON response gives each extracted page a number so that the browser can point back to the right instruction.
+3. **Recognize a pattern.** A regular expression describes an expected shape. In `Include at least 3 .cpp files.`, the expression captures the number and the extension. The browser converts those values into the same structured minimum-count rule used by manual entry.
+4. **Confirm the interpretation.** Read the source and accept, edit, or dismiss each suggestion. Turn ambiguous instructions into manual rules when the intended meaning is clear. Confirm the checklist before validation.

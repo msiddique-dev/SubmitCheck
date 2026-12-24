@@ -5,5 +5,5 @@
 3. **Complete · ZIP inspection.** Provide bounded multipart upload, archive metadata, a file tree, and inspection findings. Keep assignment-rule matching separate from inspection.
 4. **Complete · Deterministic validation.** Apply all ten confirmed rules to inspected archive metadata. Display outcomes, corrections, and related paths, and rerun after edits without reuploading.
 5. **Complete · Reporting.** Present a prioritized correction checklist in Results and export the full report as offline HTML or through browser printing.
-6. **Planned · PDF and verification.** Evaluate PdfPig with synthetic PDFs and surface rule candidates with supporting excerpts. Add GitHub Actions when the repository is ready for CI.
+6. **Complete · PDF requirements.** Extract readable text with PdfPig under resource limits. Show conservative suggestions and source excerpts for student review.
 7. **Optional · AI extraction.** Add a provider adapter, structured proposals, explicit consent for external transmission, and manual fallback.

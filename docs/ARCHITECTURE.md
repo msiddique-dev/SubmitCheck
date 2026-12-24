@@ -31,11 +31,8 @@ The API registers one `ArchiveInspector` service with validated limits and a sha
 
 The Results route reads the same run as Validation, with the compressed size, archive notices, and timestamp captured for that run. The shared view displays the live checklist and filters. `reportDocument.ts` builds a self-contained, escaped HTML document from the full run. Download uses a temporary Blob URL, and printing uses a temporary browser frame. Both reuse the engine's output. [Validation reports](VALIDATION_REPORTS.md)
 
-## Planned data flow
+## Instruction PDFs
 
-1. Read the instruction PDF within resource limits and return candidate rules and their source excerpts.
-2. Confirm the rule set in the frontend, with manual entry available.
-3. Inspect the ZIP using `System.IO.Compression` and pass bounded archive metadata and confirmed rules to the validator.
-4. Return check results and correction suggestions for display and download.
+The PDF endpoint streams one bounded upload into memory, then passes it to a time-limited PdfPig worker. The API returns text with page references. The frontend matches clear lines to draft rules and shows the source alongside each suggestion. Users confirm the final checklist in the same editor used for manually added rules. Only accepted rule data and source references enter browser storage. [PDF extraction architecture and API](PDF_REQUIREMENT_EXTRACTION.md)
 
-Keep the backend as a single project until a concrete need calls for more structure. Evaluate PdfPig for .NET 10 and text-based PDFs when PDF ingestion begins. Keep extraction and rule evaluation separate so the validation result is reproducible from the same archive and confirmed rules. Any external AI provider requires a deliberate consent step before receiving document content.
+The backend stays a single project. Extraction and validation run as separate operations, so the same inspected archive and confirmed rules reproduce the same validation outcome. Any future external AI provider requires explicit consent before receiving document content.
