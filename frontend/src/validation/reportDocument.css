@@ -1,0 +1,33 @@
+:root { font: 15px/1.5 system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 54rem; margin: 2rem auto; padding: 2rem; background: white; overflow-wrap: anywhere; }
+header { border-bottom: 2px solid #4f46e5; padding-bottom: .8rem; }
+.brand { color: #3730a3; font-weight: 750; margin: 0; }
+h1 { font-size: 1.8rem; line-height: 1.15; margin: .3rem 0; }
+h2 { font-size: 1.15rem; margin: 0 0 .55rem; }
+h3 { font-size: 1rem; margin: 0; }
+h3 span { color: #475569; font-size: .82rem; font-weight: 600; }
+section { margin-top: 1.15rem; }
+article { border: 1px solid #cbd5e1; border-radius: .4rem; margin: .55rem 0; padding: .75rem; }
+p, ul { margin: .4rem 0; }
+ul { padding-left: 1.35rem; }
+.facts, .values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; }
+dt { font-size: .82rem; color: #334155; font-weight: 700; }
+dd { margin: 0; }
+.summary { border: 1px solid #a5b4fc; background: #eef2ff; border-radius: .4rem; padding: .75rem; }
+.totals { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; margin: 0; }
+.totals dd { font-weight: 700; }
+.scope { color: #475569; font-size: .86rem; margin-top: .75rem; }
+@media (max-width: 36rem) { main { margin: 0; padding: 1rem; } .facts, .values { grid-template-columns: minmax(0, 1fr); } }
+@page { margin: 14mm; }
+@media print {
+  :root { font-size: 10pt; background: white; }
+  main { max-width: none; margin: 0; padding: 0; }
+  header, .facts, .summary { break-inside: avoid; }
+  h2, h3, dt, strong { break-after: avoid; }
+  article { break-inside: avoid; padding: .6rem; }
+  article .values { margin-block: .45rem; }
+  li { break-inside: avoid; }
+  p, li { orphans: 2; widows: 2; }
+}

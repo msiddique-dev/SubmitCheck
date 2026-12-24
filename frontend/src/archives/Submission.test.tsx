@@ -6,6 +6,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from '../App'
 import { confirmRequirements, sampleRequirements, storageKey, writeRequirements } from '../requirements/requirementState'
 import type { ArchiveEntry, ArchiveInspection } from './archiveApi'
+import { downloadReport } from '../validation/reportDocument'
+
+vi.mock('../validation/reportDocument', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../validation/reportDocument')>(), downloadReport: vi.fn(),
+}))
 
 const entry = (filename: string, fields: Partial<ArchiveEntry> = {}): ArchiveEntry => ({
   path: filename, filename, extension: null, sizeBytes: 0, isDirectory: false,
@@ -259,5 +264,31 @@ test('drops the old report during replacement, ignores canceled responses, and c
   await click('Remove archive')
   await navigate('#/validation')
   expect(host.querySelector('.validation-panel')).toBeNull()
+  expect(window.location.hash).toBe('#/submission')
+})
+
+test('opens Results and exports all checks through an active filter, then blocks the stale report', async () => {
+  await render('#/submission', true)
+  await navigate('#/results')
+  expect(window.location.hash).toBe('#/submission')
+  await navigate('#/submission')
+  await select('demo.zip')
+  await click('Run validation')
+  await navigate('#/validation')
+  expect(host.querySelector('a[href="#/results"]')?.textContent).toContain('View report')
+  await navigate('#/results')
+  expect(host.querySelector('[aria-current=step]')?.textContent).toContain('Results')
+  expect(host.querySelector('time')?.dateTime).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  await click('Advisory')
+  expect(host.querySelectorAll('.validation-rule')).toHaveLength(2)
+  await click('Download HTML report')
+  const html = vi.mocked(downloadReport).mock.lastCall?.[0] ?? ''
+  const exported = new DOMParser().parseFromString(html, 'text/html')
+  expect(exported.querySelectorAll('article')).toHaveLength(9)
+  expect(exported.body.textContent).toContain('Nested archive listed without opening its contents.')
+  await navigate('#/submission')
+  await click('Remove archive')
+  await navigate('#/results')
+  expect(host.textContent).not.toContain('Download HTML report')
   expect(window.location.hash).toBe('#/submission')
 })

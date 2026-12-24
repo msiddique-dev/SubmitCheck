@@ -24,17 +24,19 @@ const stepDescriptions = [
   'Build the checklist your assignment submission needs to meet.',
   'Upload your ZIP and inspect the files before running your checklist.',
   'Compare the inspected ZIP with your confirmed requirements.',
+  'Review corrections and export your submission validation report.',
 ]
 
 interface Run {
   archive: ArchiveInspection
   rules: readonly Rule[]
   report: ValidationReport
+  validatedAt: string
 }
 
-export function Workspace({ sampleRequested, workspaceHash, submissionRequested, submissionHash, validationRequested, validationHash }: {
+export function Workspace({ sampleRequested, workspaceHash, submissionRequested, submissionHash, validationRequested, validationHash, resultsRequested, resultsHash }: {
   sampleRequested: boolean; workspaceHash: string; submissionRequested: boolean; submissionHash: string;
-  validationRequested: boolean; validationHash: string
+  validationRequested: boolean; validationHash: string; resultsRequested: boolean; resultsHash: string
 }) {
   const [saved] = useState(() => readRequirements())
   const [requirements, setRequirements] = useState(saved.state)
@@ -53,7 +55,8 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
   const archive = archiveSession.upload.status === 'inspected' ? archiveSession.upload.archive : null
   const currentRun = checklistReady && run && run.archive === archive && run.rules === rules ? run : null
   const showingValidation = validationRequested && currentRun !== null
-  const pastRequirements = showingSubmission || showingValidation
+  const showingResults = resultsRequested && currentRun !== null
+  const pastRequirements = showingSubmission || showingValidation || showingResults
   const wasPastRequirements = useRef(pastRequirements)
   const hasSample = rules.some((rule) => rule.source === 'sample')
 
@@ -73,14 +76,14 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
 
   useEffect(() => {
     if (submissionRequested && !checklistReady) window.location.replace(workspaceHash)
-    if (validationRequested && !showingValidation) window.location.replace(checklistReady ? submissionHash : workspaceHash)
+    if ((validationRequested || resultsRequested) && !currentRun) window.location.replace(checklistReady ? submissionHash : workspaceHash)
     if (wasPastRequirements.current && !pastRequirements) title.current?.focus()
     wasPastRequirements.current = pastRequirements
-  }, [checklistReady, pastRequirements, showingValidation, submissionHash, submissionRequested, validationRequested, workspaceHash])
+  }, [checklistReady, currentRun, pastRequirements, resultsRequested, submissionHash, submissionRequested, validationRequested, workspaceHash])
 
   function runValidation() {
     if (!checklistReady || !archive) return
-    setRun({ archive, rules, report: validateArchive(rules, archive) })
+    setRun({ archive, rules, report: validateArchive(rules, archive), validatedAt: new Date().toISOString() })
     window.location.hash = validationHash
   }
 
@@ -107,9 +110,10 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
     if (next) update(next, 'Requirements confirmed.')
   }
 
-  const currentStep = showingValidation ? 2 : showingSubmission ? 1 : 0
+  const currentStep = showingResults ? 3 : showingValidation ? 2 : showingSubmission ? 1 : 0
   const stageStatus = [confirmed ? 'Confirmed' : 'Current step', showingSubmission ? 'Current step' : archive ? 'Inspected' : confirmed ? 'Available' : 'After confirmation',
-    showingValidation ? 'Current step' : checklistReady && archive ? 'Available' : 'After inspection', 'Upcoming']
+    showingValidation ? 'Current step' : currentRun ? 'Completed' : checklistReady && archive ? 'Available' : 'After inspection',
+    showingResults ? 'Current step' : currentRun ? 'Available' : 'After validation']
   const stages = progressSteps.map((step, index) => (
     <li className={index === currentStep ? 'current-step' : undefined} key={step} aria-current={index === currentStep ? 'step' : undefined}>
       <span className="step-index" aria-hidden="true">{index + 1}</span>
@@ -138,8 +142,10 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
         <ol className="progress-steps" aria-label="Submission progress">{stages}</ol>
       </details>
 
-      {showingValidation && currentRun ? (
-        <ValidationView report={currentRun.report} submissionHash={submissionHash} workspaceHash={workspaceHash} />
+      {(showingValidation || showingResults) && currentRun ? (
+        <ValidationView key={currentStep} report={currentRun.report} submissionHash={submissionHash} workspaceHash={workspaceHash}
+          resultsHash={resultsHash} details={showingResults ? { archiveSizeBytes: currentRun.archive.archiveSizeBytes,
+            validatedAt: currentRun.validatedAt, notices: currentRun.archive.warnings } : undefined} />
       ) : showingSubmission ? (
         <Submission session={archiveSession} onBack={() => { window.location.hash = workspaceHash }} onValidate={runValidation} />
       ) : (
