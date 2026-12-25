@@ -8,13 +8,14 @@ SubmitCheck helps students check the packaging of an assignment ZIP. Students ca
 
 ## Development status
 
-**Phase 6 — PDF requirement extraction.** Start a checklist from a text-based assignment PDF or enter requirements manually.
+**Phase 7 — AI-assisted requirement extraction.** Review PDF suggestions from built-in patterns, import AI-generated proposals, or enter requirements manually.
 
 ### Implemented
 
 - A responsive home page and requirements workspace, with a fictional sample assignment to explore.
 - Ten rule types with add, edit, delete, review, and confirmation. Duplicate and conflicting rules are flagged before saving.
 - Temporary server-side PDF text extraction, conservative rule suggestions, and page references. Review and confirm all requirements before validation. [PDF workflow and limits](docs/PDF_REQUIREMENT_EXTRACTION.md)
+- A keyless prompt and JSON import workflow with source evidence checks. Operators can optionally enable guarded direct OpenAI analysis. [AI extraction and configuration](docs/AI_REQUIREMENT_EXTRACTION.md)
 - Browser storage for the checklist and its confirmation, with a clear action and recovery from invalid saved data.
 - ZIP upload with browse and drag-and-drop, bounded server-side inspection, and a mobile-friendly folder explorer. It shows file sizes, extensions, empty files, duplicate contents, and nested archive entries.
 - Client-side validation for all ten requirement types, with outcome counts, filters, suggested corrections, and related paths. Revalidate a confirmed checklist against the current inspection without uploading again.
@@ -25,7 +26,7 @@ SubmitCheck helps students check the packaging of an assignment ZIP. Students ca
 ### Planned for the MVP
 
 
-Optional AI-assisted extraction is a later milestone. Manual entry will remain available and the core workflow will require no paid AI service.
+Expand model evaluation and add continuous integration. The core workflow runs without paid services.
 
 ## Technology stack
 
@@ -42,15 +43,17 @@ flowchart LR
     browser["Browser · React UI"]
     vite["Vite dev server · port 5173"]
     api["ASP.NET Core API · port 5129"]
+    openai["OpenAI · optional direct analysis"]
     storage["Browser storage · requirement draft"]
     browser <-->|"Load and save rules"| storage
-    browser -->|"ZIP multipart upload and health requests"| vite
+    browser -->|"PDF and ZIP uploads, health and optional AI analysis"| vite
     vite -->|"Forward /api requests"| api
-    api -->|"Inspection metadata or structured error"| vite
+    api -->|"Extracted text, inspection metadata, or AI proposals"| vite
+    api -. "Consented page text through the guarded endpoint" .-> openai
     vite -->|"Return response"| browser
 ```
 
-Both development servers listen on the loopback interface. Vite forwards `/api` requests in development, so the browser only needs the frontend address. See [Architecture](docs/ARCHITECTURE.md) for the planned data flow.
+Both development servers listen on the loopback interface. Vite forwards `/api` requests in development, so the browser only needs the frontend address. [Architecture](docs/ARCHITECTURE.md)
 
 ## Repository structure
 
@@ -111,7 +114,7 @@ dotnet test SubmitCheck.slnx --no-build
 4. **Complete:** Match ZIP contents against confirmed rules and support revalidation.
 5. **Complete:** Add Results, offline HTML report download, and browser printing.
 6. **Complete:** Extract readable PDF text and support user-reviewed rule suggestions.
-7. **Planned:** Add CI and evaluate optional AI extraction.
+7. **Complete:** Add optional AI proposals, evidence checks, manual review and fictional evaluation cases.
 
 See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md), [rule contract](docs/VALIDATION_RULES.md), and [Git workflow](docs/DEVELOPMENT_WORKFLOW.md).
 
@@ -121,9 +124,11 @@ Requirement drafts stay in browser storage and can be cleared from the workspace
 
 Instruction PDFs also go to the application API for temporary processing. The extracted text stays in the current workspace session. Saved PDF rules retain their filename and page reference. [PDF privacy and limits](docs/PDF_REQUIREMENT_EXTRACTION.md)
 
+Generating a prompt keeps extracted text in the current browser session. Sharing that prompt with an AI service is a separate user action. Direct analysis starts only after consent and operator access verification. [AI privacy and evidence checks](docs/AI_REQUIREMENT_EXTRACTION.md)
+
 ## Current limitations
 
-PDF extraction uses the existing text layer. Scanned pages need manual review. Academic correctness, marks, security, and acceptance require separate review. PDF output follows the browser's print settings.
+PDF extraction uses the existing text layer. Scanned pages need manual review. AI proposals can omit or misinterpret instructions even when the excerpt matches. Academic correctness, marks, security, and acceptance require separate review. PDF output follows the browser's print settings.
 
 ## Author
 

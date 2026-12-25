@@ -49,3 +49,9 @@
 2. **Connect the browser and API.** A multipart POST carries the selected PDF to the application. The JSON response gives each extracted page a number so that the browser can point back to the right instruction.
 3. **Recognize a pattern.** A regular expression describes an expected shape. In `Include at least 3 .cpp files.`, the expression captures the number and the extension. The browser converts those values into the same structured minimum-count rule used by manual entry.
 4. **Confirm the interpretation.** Read the source and accept, edit, or dismiss each suggestion. Turn ambiguous instructions into manual rules when the intended meaning is clear. Confirm the checklist before validation.
+
+## Review AI proposals before validation
+
+1. **Define a contract.** A schema gives the model a fixed menu of rule types and fields. JSON is still untrusted input, so SubmitCheck validates the returned data independently.
+2. **Verify the evidence.** The browser looks for each excerpt on the claimed page. That catches invented quotes and wrong pages. A reader still has to decide whether the proposed rule means what the assignment says.
+3. **Keep the rule engine separate.** Once the user confirms a rule, the validator compares it with ZIP metadata in the usual way. The same confirmed inputs produce the same report whether a person, a pattern, or an LLM suggested a rule.
