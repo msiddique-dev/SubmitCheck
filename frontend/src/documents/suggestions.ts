@@ -1,5 +1,6 @@
 import { describeRule, emptyDraft, formatMb, parseRule, ruleSetIssue } from '../requirements/rules'
 import type { Rule, RuleKind } from '../requirements/rules'
+import { archiveSizeInBytes } from './archiveSize'
 
 export interface DocumentPage { number: number; text: string }
 export interface Instruction {
@@ -25,13 +26,8 @@ const patterns: Pattern[] = [
   [/^(?:include|provide) (?:at most|no more than) (\d+) (\.[a-z0-9][a-z0-9_+-]{0,15}) files?\.?$/i, m => ['maxCount', m[2], m[1]]],
   [/^(?:maximum (?:zip|archive) size:\s*|(?:the )?(?:zip|archive) (?:size )?must (?:not exceed|be at most) )(\d+(?:\.\d{1,6})?)\s*(KiB|MiB|GiB|KB|MB|GB|bytes?)\.?$/i,
     m => {
-      const unit = m[2].toLowerCase()
-      const multipliers: Record<string, bigint> = { byte: 1n, bytes: 1n, kb: 1000n, mb: 1000000n, gb: 1000000000n, kib: 1024n, mib: 1048576n, gib: 1073741824n }
-      const [integer, fraction = ''] = m[1].split('.')
-      const scaled = BigInt(integer + fraction) * multipliers[unit]
-      const divisor = 10n ** BigInt(fraction.length)
-      if (scaled % divisor !== 0n || scaled / divisor > BigInt(Number.MAX_SAFE_INTEGER)) return null
-      return ['maxArchiveSize', formatMb(Number(scaled / divisor))]
+      const bytes = archiveSizeInBytes(m[1], m[2])
+      return bytes === undefined ? null : ['maxArchiveSize', formatMb(bytes)]
     }],
   [/^(?:do not include|never include|no) (\.[a-z0-9][a-z0-9_+-]{0,15}) files?\.?$/i, m => ['forbiddenExtension', m[1]]],
   [/^(?:include|provide) (?:the |a )?folder ["'“‘]?([\w-]+(?:\/[\w.-]+)*)["'”’]?\.?$/i, m => ['requiredFolder', m[1]]],

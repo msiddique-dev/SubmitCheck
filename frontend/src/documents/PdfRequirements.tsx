@@ -9,13 +9,14 @@ import { extractPdf, getPdfLimit } from './documentApi'
 import type { ExtractedDocument } from './documentApi'
 import { suggestRequirements } from './suggestions'
 import type { Instruction } from './suggestions'
+import { AiSuggestions } from './AiSuggestions'
 import './documents.css'
 
 type UploadState = { status: 'idle' } | { status: 'processing'; filename: string } |
   { status: 'ready'; document: ExtractedDocument } | { status: 'error'; message: string }
 
-export function PdfRequirements({ hasPdfRules, removePdfRules, onSave }: {
-  hasPdfRules: boolean; removePdfRules: () => void; onSave: (rule: Rule) => string | undefined
+export function PdfRequirements({ rules, hasPdfRules, removePdfRules, onSave }: {
+  rules: readonly Rule[]; hasPdfRules: boolean; removePdfRules: () => void; onSave: (rule: Rule) => string | undefined
 }) {
   const [opened, setOpened] = useState(false)
   const [limit, setLimit] = useState<number | 'unavailable' | null>(null)
@@ -73,7 +74,8 @@ export function PdfRequirements({ hasPdfRules, removePdfRules, onSave }: {
 
   function createRule(item: Instruction): Rule | undefined {
     if (!document || !item.rule) return
-    return { ...item.rule, id: crypto.randomUUID(), source: 'pdf', pdfSource: { filename: document.filename, page: item.page } }
+    return { ...item.rule, id: crypto.randomUUID(), source: 'pdf',
+      pdfSource: { filename: document.filename, page: item.page, method: 'pattern' } }
   }
 
   function accept(id: string, rule: Rule) {
@@ -121,8 +123,9 @@ export function PdfRequirements({ hasPdfRules, removePdfRules, onSave }: {
         {document.pages.length > 0 && <details className="pdf-disclosure"><summary>Extracted document text</summary>
           {document.pages.map(page => <div key={page.number}><h4>Page {page.number}</h4><pre>{page.text || 'No text available.'}</pre></div>)}
         </details>}
+        <AiSuggestions document={document} rules={rules} onSave={onSave} />
         <div className="pdf-suggestions">
-          <h4>Suggested requirements</h4>
+          <h4>Pattern-based suggested requirements</h4>
           <p className="field-help">Review each suggestion against the PDF, then confirm your checklist below.</p>
           {!suggestions.instructions.some(item => item.rule) && <p>No clear packaging requirements were found.</p>}
           {suggestions.instructions.filter(item => item.rule).map(item => <article className="pdf-suggestion" key={item.id}>
@@ -142,7 +145,9 @@ export function PdfRequirements({ hasPdfRules, removePdfRules, onSave }: {
           </article>)}
           {suggestions.instructions.some(item => !item.rule) && <details className="pdf-disclosure"><summary>Other instructions to review manually</summary>
             <ul>{suggestions.instructions.filter(item => !item.rule).map(item => <li key={item.id}><strong>Page {item.page}</strong><blockquote>{item.excerpt}</blockquote>
-              {!reviewed[item.id] ? <button type="button" className="button button-secondary" onClick={() => setEditing({ item, pdfSource: { filename: document.filename, page: item.page } })}>Add a rule from this line</button>
+              {!reviewed[item.id] ? <button type="button" className="button button-secondary" onClick={() => setEditing({
+                item, pdfSource: { filename: document.filename, page: item.page, method: 'manual' },
+              })}>Add a rule from this line</button>
                 : <p className="pdf-reviewed" role="status">Added to checklist</p>}
             </li>)}</ul>
           </details>}

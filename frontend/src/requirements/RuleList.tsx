@@ -8,6 +8,9 @@ const icons = {
   forbiddenExtension: ShieldBan, requiredFolder: Folder, emptyFiles: File, duplicateFiles: Copy,
 } satisfies Record<RuleKind, typeof File>
 
+const pdfMethods = { ai: 'AI-assisted', pattern: 'PDF pattern', manual: 'Manual from PDF' }
+const sourceLabels = { pdf: 'PDF source', manual: 'Manual', sample: 'Sample rule' }
+
 type RuleListProps = { rules: readonly Rule[] } & (
   { onEdit: (rule: Rule) => void; onDelete: (rule: Rule) => void } |
   { onEdit?: never; onDelete?: never }
@@ -28,6 +31,7 @@ export function RuleList({ rules, onEdit, onDelete }: RuleListProps) {
               <h3>{rule.label}</h3>
               <p>{description}</p>
               {rule.pdfSource && <p className="rule-source">{rule.pdfSource.filename} · Page {rule.pdfSource.page}</p>}
+              <p className="rule-source">{rule.pdfSource?.method ? pdfMethods[rule.pdfSource.method] : sourceLabels[rule.source]}</p>
             </div>
             <div className="rule-tags">
               <span className={rule.severity === 'error' ? 'badge badge-required' : 'badge badge-advisory'}>{rule.severity === 'error' ? 'Required' : 'Advisory'}</span>

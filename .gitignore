@@ -47,6 +47,7 @@ TestResults/
 !/samples/New-DemoArchives.ps1
 !/samples/generate_validation_demos.py
 !/samples/generate_pdf_demos.py
+!/samples/ai-evaluation.json
 
 Thumbs.db
 .DS_Store

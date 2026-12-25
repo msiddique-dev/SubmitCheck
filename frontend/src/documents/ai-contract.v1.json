@@ -1,0 +1,254 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "enum": [1]
+    },
+    "documentId": { "type": "string" },
+    "proposedRules": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["archiveName"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "filename": { "type": "string" }
+                },
+                "required": ["filename"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["requiredFilename"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "filename": { "type": "string" }
+                },
+                "required": ["filename"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["requiredExtension"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "extension": { "type": "string" }
+                },
+                "required": ["extension"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["minCount"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "extension": { "type": "string" },
+                  "count": { "type": "integer" }
+                },
+                "required": ["extension", "count"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["maxCount"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "extension": { "type": "string" },
+                  "count": { "type": "integer" }
+                },
+                "required": ["extension", "count"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["maxArchiveSize"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "amount": { "type": "string" },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["bytes", "KB", "MB", "GB", "KiB", "MiB", "GiB"]
+                  }
+                },
+                "required": ["amount", "unit"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["forbiddenExtension"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "extension": { "type": "string" }
+                },
+                "required": ["extension"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["requiredFolder"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "path": { "type": "string" }
+                },
+                "required": ["path"],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["emptyFiles"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["duplicateFiles"]
+              },
+              "config": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              },
+              "page": { "type": "integer" },
+              "excerpt": { "type": "string" },
+              "explanation": { "type": "string" }
+            },
+            "required": ["kind", "config", "page", "excerpt", "explanation"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "unresolvedInstructions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "page": { "type": "integer" },
+          "excerpt": { "type": "string" },
+          "explanation": { "type": "string" }
+        },
+        "required": ["page", "excerpt", "explanation"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "documentId", "proposedRules", "unresolvedInstructions"],
+  "additionalProperties": false
+}

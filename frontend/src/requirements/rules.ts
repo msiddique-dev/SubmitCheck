@@ -18,6 +18,7 @@ export type RuleSource = 'manual' | 'sample' | 'pdf'
 export interface PdfSource {
   filename: string
   page: number
+  method?: 'ai' | 'pattern' | 'manual'
 }
 
 type RuleSpec = {

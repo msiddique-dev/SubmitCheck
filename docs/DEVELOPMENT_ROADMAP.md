@@ -6,4 +6,4 @@
 4. **Complete · Deterministic validation.** Apply all ten confirmed rules to inspected archive metadata. Display outcomes, corrections, and related paths, and rerun after edits without reuploading.
 5. **Complete · Reporting.** Present a prioritized correction checklist in Results and export the full report as offline HTML or through browser printing.
 6. **Complete · PDF requirements.** Extract readable text with PdfPig under resource limits. Show conservative suggestions and source excerpts for student review.
-7. **Optional · AI extraction.** Add a provider adapter, structured proposals, explicit consent for external transmission, and manual fallback.
+7. **Complete · Optional AI extraction.** Review keyless JSON imports or proposals from the guarded provider adapter. Verify evidence before editing or accepting suggestions. Use fictional cases to evaluate a model when authorized. [Evaluation procedure](AI_EVALUATION.md)
