@@ -19,7 +19,10 @@ Phase 8 reviewed the browser, ZIP and PDF endpoints, optional AI endpoint, repor
 - **Browser and reports.** Filenames and extracted text render as React text. Export escapes dynamic values and the standalone HTML has a restrictive content security policy. Browser storage contains confirmed or draft rules and source references. Downloads may contain private filenames, so treat them as assignment records.
 - **Direct AI.** The provider remains disabled by default. The server checks an independent bearer access code and explicit consent before use. It sends numbered extracted text and a temporary document ID to a fixed provider endpoint and requests `store: false`. The application validates the structure and evidence and requires human approval. Prompt injection can still affect interpretation. The local quota is one request at a time, four provider attempts per UTC minute and 40 per UTC day. [AI privacy and limits](AI_REQUIREMENT_EXTRACTION.md)
 
+The malformed ZIP regression allows two controlled rejections for an understated size. The reader can identify corruption before streaming crosses the expansion budget, or the byte counter can reach the limit first. The hosted Linux and local Windows checks exercise these paths. Valid archives that exceed configured limits must still return HTTP 413.
+
 ## Dependency checks
+
 
 On 25 December 2026 the official npm registry reported **zero known vulnerabilities** for both `npm audit --omit=dev` and the full `npm audit --include=dev` graph. The configured mirror does not serve the advisory endpoint, so the audit used `--registry https://registry.npmjs.org`. NuGet reported **zero known vulnerabilities** across the API and test projects using `dotnet package list --project SubmitCheck.slnx --include-transitive --vulnerable`. No dependency versions were changed. [npm audit reference](https://docs.npmjs.com/cli/v11/commands/npm-audit) · [NuGet audit reference](https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages)
 
