@@ -4,7 +4,9 @@
 
 The frontend is a React and TypeScript application served by Vite in development. Tailwind CSS supplies utilities and shared tokens, Lucide supplies icons, and the application serves Inter locally. The backend is one .NET 10 ASP.NET Core application. Both development servers bind to the local machine using `127.0.0.1`.
 
-The frontend sends `GET /api/health` to its own origin on port `5173`. Vite forwards `/api` requests to ASP.NET Core on port `5129`. The API returns HTTP `200` with JSON `{"status":"ok"}`. The page displays a connected status only after checking both the HTTP response and the JSON payload. Using the Vite proxy keeps the browser request on the same origin during development. A future deployment needs its own routing for `/api`.
+The development frontend sends `GET /api/health` to its own origin on port `5173`. Vite forwards `/api` requests to ASP.NET Core on port `5129`. The API returns HTTP `200` with JSON `{"status":"ok"}`. The page displays a connected status after checking both the HTTP response and the JSON payload.
+
+The production package places the React build in ASP.NET Core's `wwwroot`. One origin serves both the static frontend and `/api`. The browser handles workspace hash routes, and unknown API or asset paths retain HTTP 404. [Production packaging](DEPLOYMENT.md)
 
 Vitest covers how the frontend interprets the response. xUnit and ASP.NET Core's test host exercise the real health route in memory. The running development servers can also be checked through the browser.
 

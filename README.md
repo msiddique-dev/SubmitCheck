@@ -1,5 +1,7 @@
 # SubmitCheck
 
+[![CI](https://github.com/msiddique-dev/SubmitCheck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/msiddique-dev/SubmitCheck/actions/workflows/ci.yml?query=branch%3Amain)
+
 **Check before you submit.**
 
 Students can finish an assignment and still submit the wrong ZIP. A missing file, a misnamed archive, or an extra folder can make an otherwise complete submission fail the packaging requirements.
@@ -8,7 +10,7 @@ SubmitCheck helps students check the packaging of an assignment ZIP. Students ca
 
 ## Development status
 
-**Phase 8 — MVP release readiness.** The complete workflow supports manual, PDF-pattern, and user-reviewed AI suggestions. The release review verified the main flows, hardened upload processing, and added pull request CI.
+**Phase 9 — Production packaging.** The MVP is ready for review as a local, single-origin production package. It supports manual checklists, PDF pattern suggestions, and user-reviewed AI proposals.
 
 ### Implemented
 
@@ -21,9 +23,17 @@ SubmitCheck helps students check the packaging of an assignment ZIP. Students ca
 - Client-side validation for all ten requirement types, with outcome counts, filters, suggested corrections, and related paths. Revalidate a confirmed checklist against the current inspection without uploading again.
 - A Results stage with a prioritized correction checklist, offline HTML download, and browser printing or Save as PDF. [Report workflow](docs/VALIDATION_REPORTS.md)
 - An ASP.NET Core `GET /api/health` endpoint that returns HTTP `200` and `{"status":"ok"}`.
-- A local Vite proxy, visible API status, and automated tests for the editor model and health checks.
+- A single-origin production build, a separate Vite development workflow, and automated builds and tests in GitHub Actions.
 
-For a portfolio demonstration, run locally with fictional files and direct AI disabled. The remaining evaluation, deployment constraints, and verification steps are recorded in the release documents. [Release checklist](docs/RELEASE_CHECKLIST.md) · [Security review](docs/SECURITY_REVIEW.md) · [Performance evaluation](docs/PERFORMANCE_EVALUATION.md)
+For a portfolio demonstration, run the production package locally with fictional files and direct AI disabled. [Deployment guide](docs/DEPLOYMENT.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) · [Security review](docs/SECURITY_REVIEW.md)
+
+## Screenshots
+
+The published application reviewing fictional assignments.
+
+![Results showing required fixes, advisories, and passed checks for a fictional ZIP](docs/images/production-results.png)
+
+![Mobile review of a fictional JSON import and its source excerpt](docs/images/production-mobile.png)
 
 ## Technology stack
 
@@ -38,19 +48,21 @@ For a portfolio demonstration, run locally with fictional files and direct AI di
 ```mermaid
 flowchart LR
     browser["Browser · React UI"]
-    vite["Vite dev server · port 5173"]
-    api["ASP.NET Core API · port 5129"]
+    host["ASP.NET Core · single origin"]
+    assets["wwwroot · React assets"]
+    api["API · ZIP inspection and PDF extraction"]
+    worker["PDF text worker · separate process"]
     openai["OpenAI · optional direct analysis"]
     storage["Browser storage · requirement draft"]
     browser <-->|"Load and save rules"| storage
-    browser -->|"PDF and ZIP uploads, health and optional AI analysis"| vite
-    vite -->|"Forward /api requests"| api
-    api -->|"Extracted text, inspection metadata, or AI proposals"| vite
+    browser <-->|"Assets and relative /api requests"| host
+    host --> assets
+    host --> api
+    api <-->|"Bounded input and extracted text"| worker
     api -. "Consented page text through the guarded endpoint" .-> openai
-    vite -->|"Return response"| browser
 ```
 
-Both development servers listen on the loopback interface. Vite forwards `/api` requests in development, so the browser only needs the frontend address. [Architecture](docs/ARCHITECTURE.md)
+The browser runs packaging validation against the confirmed checklist and inspected ZIP metadata. During development, Vite serves the frontend and forwards `/api` to ASP.NET Core. [Architecture](docs/ARCHITECTURE.md)
 
 ## Repository structure
 
@@ -62,21 +74,37 @@ SubmitCheck/
 │   └── SubmitCheck.Tests/         xUnit integration tests
 ├── docs/                          Requirements, architecture, roadmap, and workflow
 ├── samples/                       Instructions for local synthetic samples
+├── scripts/                       Published application smoke test
 └── SubmitCheck.slnx                .NET solution
 ```
 
 ## Local setup
 
-Install Git, Node.js 24 with npm, and the .NET 10 SDK. Clone the repository and run the setup commands in PowerShell. The application uses two local processes with no database or container setup.
+Install Git, Node.js 24 with npm, and the .NET 10 SDK. Clone the repository in PowerShell.
 
 ```powershell
 git clone https://github.com/msiddique-dev/SubmitCheck.git
 Set-Location SubmitCheck
-npm.cmd --prefix frontend ci
-dotnet restore SubmitCheck.slnx
 ```
 
-### Run the frontend and backend
+### Run the production package
+
+```powershell
+dotnet restore SubmitCheck.slnx --locked-mode
+dotnet publish backend/SubmitCheck.Api/SubmitCheck.Api.csproj -c Release --no-restore -p:IncludeFrontend=true -o .local/production
+Push-Location .local/production
+dotnet ./SubmitCheck.Api.dll --environment Production --urls http://127.0.0.1:5129
+Pop-Location
+```
+
+Open [the published app](http://127.0.0.1:5129/). The package runs with the ASP.NET Core 10 runtime. [Production verification and hosting limits](docs/DEPLOYMENT.md)
+
+### Run the development servers
+
+```powershell
+npm.cmd --prefix frontend ci
+dotnet restore SubmitCheck.slnx --locked-mode
+```
 
 Start the API in one terminal.
 
@@ -99,9 +127,11 @@ Generate the ten fictional validation ZIPs using `py -3.14 samples/generate_vali
 ```powershell
 npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend test
-dotnet build SubmitCheck.slnx --no-restore
-dotnet test SubmitCheck.slnx --no-build
+dotnet build SubmitCheck.slnx -c Release --no-restore
+dotnet test SubmitCheck.slnx -c Release --no-build --no-restore
 ```
+
+GitHub Actions runs these suites and verifies the published app on Ubuntu, including the PDF worker. Run the same production smoke test with `node scripts/verify-production.mjs .local/production`. [CI workflow](.github/workflows/ci.yml)
 
 ## Roadmap
 
@@ -113,6 +143,7 @@ dotnet test SubmitCheck.slnx --no-build
 6. **Complete:** Extract readable PDF text and support user-reviewed rule suggestions.
 7. **Complete:** Add optional AI proposals, evidence checks, manual review and fictional evaluation cases.
 8. **Complete:** Review security and reliability, benchmark synthetic workloads, verify accessibility and exports, and add CI.
+9. **Release candidate:** Verify the single-origin production package and document public deployment requirements.
 
 See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md), [rule contract](docs/VALIDATION_RULES.md), and [Git workflow](docs/DEVELOPMENT_WORKFLOW.md).
 
@@ -126,7 +157,7 @@ Generating a prompt keeps extracted text in the current browser session. Sharing
 
 ## Current limitations
 
-PDF extraction uses the existing text layer. Scanned pages need manual review. AI proposals can omit or misinterpret instructions even when the excerpt matches. Academic correctness, marks, security, and acceptance require separate review. PDF output follows the browser's print settings.
+PDF extraction uses the existing text layer. Scanned pages need manual review. AI proposals can omit or misinterpret instructions even when the excerpt matches, and live model evaluation remains pending. Academic correctness, marks, security, and acceptance require separate review. PDF output follows the browser's print settings. Public uploads require verified process isolation and ingress limits on the intended host. [AI evaluation](docs/AI_EVALUATION.md) · [Deployment decision](docs/DEPLOYMENT.md)
 
 ## Author
 
