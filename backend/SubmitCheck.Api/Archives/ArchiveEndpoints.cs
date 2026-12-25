@@ -15,7 +15,8 @@ internal static class ArchiveEndpoints
         app.MapPost("/api/archives/inspect", InspectAsync);
     }
 
-    private static async Task<IResult> InspectAsync(HttpContext context, ArchiveInspector inspector, IOptions<ArchiveLimits> options)
+    private static async Task<IResult> InspectAsync(HttpContext context, ArchiveInspector inspector, IOptions<ArchiveLimits> options,
+        UploadConcurrency concurrency)
     {
         var request = context.Request;
         var limits = options.Value;
@@ -34,7 +35,7 @@ internal static class ArchiveEndpoints
         if (string.IsNullOrWhiteSpace(boundary) || boundary.Length > 70)
             return Error("invalid_upload", "The upload could not be read. Select one ZIP and try again.");
 
-        if (!inspector.Slots.Wait(0, context.RequestAborted))
+        if (!concurrency.TryEnter(inspector.Slots, context.RequestAborted))
             return Error("inspection_busy", "The inspector is busy. Try again in a moment.", 503);
 
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
@@ -84,7 +85,11 @@ internal static class ArchiveEndpoints
         {
             return Error("upload_too_large", "The ZIP exceeds the upload limit.", 413);
         }
-        catch (OperationCanceledException) when (!context.RequestAborted.IsCancellationRequested)
+        catch (Exception error) when (context.RequestAborted.IsCancellationRequested && error is OperationCanceledException or IOException)
+        {
+            return Results.Empty;
+        }
+        catch (OperationCanceledException)
         {
             return Error("inspection_timeout", "Inspection took too long. Try again or use a smaller ZIP.", 408);
         }
@@ -94,7 +99,7 @@ internal static class ArchiveEndpoints
         }
         finally
         {
-            inspector.Slots.Release();
+            concurrency.Exit(inspector.Slots);
         }
     }
 

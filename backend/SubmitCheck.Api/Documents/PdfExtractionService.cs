@@ -35,7 +35,14 @@ internal sealed class PdfExtractionService(IOptions<PdfLimits> options) : IDispo
         start.ArgumentList.Add("--extract-pdf");
         start.ArgumentList.Add(options.Value.MaxPages.ToString(CultureInfo.InvariantCulture));
         start.ArgumentList.Add(options.Value.MaxCharacters.ToString(CultureInfo.InvariantCulture));
+        start.Environment.Clear();
+        foreach (var name in new[] { "PATH", "SystemRoot", "WINDIR", "TMP", "TEMP", "TMPDIR", "DOTNET_ROOT",
+            "DOTNET_ROOT_X64", "DOTNET_ROOT_X86", "DOTNET_ROOT_ARM64", "DOTNET_ROOT(x86)" })
+        {
+            if (Environment.GetEnvironmentVariable(name) is { } value) start.Environment[name] = value;
+        }
         start.Environment["DOTNET_GCHeapHardLimit"] = "10000000"; // 256 MiB, hexadecimal .NET runtime setting
+        start.Environment["DOTNET_EnableDiagnostics"] = "0";
 
         cancellation.ThrowIfCancellationRequested();
         using var worker = Process.Start(start) ?? throw new IOException("PDF worker unavailable.");

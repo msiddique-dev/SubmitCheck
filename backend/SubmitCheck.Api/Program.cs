@@ -1,6 +1,7 @@
 ﻿using SubmitCheck.Api.Archives;
 using SubmitCheck.Api.Documents;
 using SubmitCheck.Api.Ai;
+using SubmitCheck.Api;
 
 if (args is ["--extract-pdf", var maxPages, var maxCharacters])
 {
@@ -14,11 +15,35 @@ builder.Services.AddOptions<ArchiveLimits>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 builder.Services.AddSingleton<ArchiveInspector>();
+builder.Services.AddSingleton<UploadConcurrency>();
 builder.Services.AddOptions<PdfLimits>().BindConfiguration("PdfExtraction")
     .ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddSingleton<PdfExtractionService>();
 builder.Services.AddAiExtraction();
 var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler(error => error.Run(context =>
+        Results.Json(new { code = "unexpected_error", message = "The request could not be completed." }, statusCode: 500)
+            .ExecuteAsync(context)));
+}
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        if (HttpMethods.IsPost(context.Request.Method) &&
+            context.Request.Headers["Sec-Fetch-Site"].ToString() is "cross-site" or "same-site")
+        {
+            await Results.Json(new { code = "cross_origin", message = "Open SubmitCheck to use this service." },
+                statusCode: 403).ExecuteAsync(context);
+            return;
+        }
+    }
+    await next(context);
+});
 
 app.MapGet("/api/health", () => TypedResults.Ok(new { status = "ok" }));
 app.MapArchiveInspection();

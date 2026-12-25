@@ -41,10 +41,10 @@ internal static class AiEndpoints
         if (!context.Request.HasJsonContentType()) return Error(415, "json_required", "Send a JSON request.");
         if (context.Request.ContentLength > AiContract.MaxRequestBytes)
             return Error(413, "request_too_large", "The AI request exceeds the size limit.");
+        if (!quota.TryReserve()) return Error(429, "usage_limit", "Direct AI is busy or has reached its usage limit.");
 
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
         deadline.CancelAfter(TimeSpan.FromSeconds(25));
-        var entered = false;
         try
         {
             var bytes = await AiContract.ReadBoundedAsync(context.Request.Body, AiContract.MaxRequestBytes, deadline.Token);
@@ -56,8 +56,7 @@ internal static class AiEndpoints
             if (input is not { Consent: true } || !AiContract.IsValid(input.Source))
                 return Error(400, "invalid_request", "Provide valid extracted pages and explicitly allow sharing them.");
 
-            entered = quota.TryEnter();
-            if (!entered) return Error(429, "usage_limit", "Direct AI is busy or has reached its usage limit.");
+            if (!quota.TryCharge()) return Error(429, "usage_limit", "Direct AI is busy or has reached its usage limit.");
             var reply = await provider.ExtractAsync(input.Source, deadline.Token);
             if (reply.Length > AiContract.MaxOutputBytes || Encoding.UTF8.GetByteCount(reply) > AiContract.MaxOutputBytes)
                 throw new AiProviderException("invalid_output");
@@ -99,7 +98,7 @@ internal static class AiEndpoints
         }
         finally
         {
-            if (entered) quota.Exit();
+            quota.Exit();
         }
     }
 
@@ -116,15 +115,24 @@ internal sealed class AiQuota
     private int dayCount;
     private bool active;
 
-    public bool TryEnter()
+    public bool TryReserve()
+    {
+        lock (gate)
+        {
+            if (active) return false;
+            active = true;
+            return true;
+        }
+    }
+
+    public bool TryCharge()
     {
         lock (gate)
         {
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             if (minute != now / 60) { minute = now / 60; minuteCount = 0; }
             if (day != now / 86400) { day = now / 86400; dayCount = 0; }
-            if (active || minuteCount >= 4 || dayCount >= 40) return false;
-            active = true;
+            if (minuteCount >= 4 || dayCount >= 40) return false;
             minuteCount++;
             dayCount++;
             return true;
