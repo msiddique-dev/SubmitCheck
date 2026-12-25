@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 
 export function Dialog({ title, subtitle, onClose, children }: {
@@ -11,11 +11,15 @@ export function Dialog({ title, subtitle, onClose, children }: {
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current
+    const trigger = document.activeElement
     element?.showModal()
     element?.querySelector<HTMLElement>('[data-initial-focus]')?.focus()
-    return () => element?.close()
+    return () => {
+      element?.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
   }, [])
 
   return (

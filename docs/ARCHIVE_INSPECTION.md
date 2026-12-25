@@ -54,3 +54,5 @@ Controlled failures return `{ "code": "…", "message": "…" }` without interna
 The inspector supports single-volume, ordinary ZIPs with UTF-8-compatible entry names and stored or Deflate-compressed entries. Encrypted, split, ZIP64-dependent, self-extracting, and legacy non-UTF-8 archives are outside this version. It also rejects unsupported entry types such as symbolic links. Nested archive detection is based on familiar filename extensions. The endpoint reports archive structure and findings without grading or evaluating the confirmed checklist.
 
 References for the platform behavior are [ASP.NET Core file uploads](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/file-uploads?view=aspnetcore-10.0) and [.NET ZIP and TAR guidance](https://learn.microsoft.com/en-us/dotnet/standard/io/zip-tar-best-practices).
+
+ZIP inspection and PDF extraction also share a three-request process limit. Upload slots are acquired before multipart buffering. Saturated requests return HTTP 503. [Security review](SECURITY_REVIEW.md)

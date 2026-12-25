@@ -67,3 +67,5 @@ Run `py -3.14 samples/generate_pdf_demos.py` on Windows, or use `python3` with R
 | `unsupported-instructions.pdf` | Alternate formats, signature and deadline stay available for review |
 | `scanned.pdf` | `no_text` and a page warning |
 | `mixed-pages.pdf` | One readable page, one image-only page, and `partial` status |
+
+PDF and ZIP uploads share three active slots per API process. The PDF worker receives an allowlisted startup environment. It runs under the API operating system identity, with a managed heap limit and a request deadline. [Security review](SECURITY_REVIEW.md)

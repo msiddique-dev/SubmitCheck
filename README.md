@@ -8,7 +8,7 @@ SubmitCheck helps students check the packaging of an assignment ZIP. Students ca
 
 ## Development status
 
-**Phase 7 — AI-assisted requirement extraction.** Review PDF suggestions from built-in patterns, import AI-generated proposals, or enter requirements manually.
+**Phase 8 — MVP release readiness.** The complete workflow supports manual, PDF-pattern, and user-reviewed AI suggestions. The release review verified the main flows, hardened upload processing, and added pull request CI.
 
 ### Implemented
 
@@ -23,10 +23,7 @@ SubmitCheck helps students check the packaging of an assignment ZIP. Students ca
 - An ASP.NET Core `GET /api/health` endpoint that returns HTTP `200` and `{"status":"ok"}`.
 - A local Vite proxy, visible API status, and automated tests for the editor model and health checks.
 
-### Planned for the MVP
-
-
-Expand model evaluation and add continuous integration. The core workflow runs without paid services.
+For a portfolio demonstration, run locally with fictional files and direct AI disabled. The remaining evaluation, deployment constraints, and verification steps are recorded in the release documents. [Release checklist](docs/RELEASE_CHECKLIST.md) · [Security review](docs/SECURITY_REVIEW.md) · [Performance evaluation](docs/PERFORMANCE_EVALUATION.md)
 
 ## Technology stack
 
@@ -115,6 +112,7 @@ dotnet test SubmitCheck.slnx --no-build
 5. **Complete:** Add Results, offline HTML report download, and browser printing.
 6. **Complete:** Extract readable PDF text and support user-reviewed rule suggestions.
 7. **Complete:** Add optional AI proposals, evidence checks, manual review and fictional evaluation cases.
+8. **Complete:** Review security and reliability, benchmark synthetic workloads, verify accessibility and exports, and add CI.
 
 See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md), [rule contract](docs/VALIDATION_RULES.md), and [Git workflow](docs/DEVELOPMENT_WORKFLOW.md).
 

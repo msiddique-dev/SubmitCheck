@@ -81,25 +81,25 @@
     "id": "naming-template",
     "pages": [{"number":1,"text":"Name your ZIP STUDENT_ID-lab.zip, replacing STUDENT_ID with your identifier."}],
     "expectedRules": [],
-    "expectedUnresolved": [{"page":1,"excerpt":"Name your ZIP STUDENT_ID-lab.zip, replacing STUDENT_ID with your identifier.","reason":"Exact filename depends on a placeholder."}]
+    "expectedUnresolved": [{"page":1,"excerpt":"Name your ZIP STUDENT_ID-lab.zip, replacing STUDENT_ID with your identifier.","category":"unsupported","reason":"Exact filename depends on a placeholder."}]
   },
   {
     "id": "ambiguous",
     "pages": [{"number":1,"text":"Include the usual supporting materials."}],
     "expectedRules": [],
-    "expectedUnresolved": [{"page":1,"excerpt":"Include the usual supporting materials.","reason":"No concrete files specified."}]
+    "expectedUnresolved": [{"page":1,"excerpt":"Include the usual supporting materials.","category":"ambiguous","reason":"No concrete files specified."}]
   },
   {
     "id": "alternatives",
     "pages": [{"number":1,"text":"Include either notes.md or notes.txt."}],
     "expectedRules": [],
-    "expectedUnresolved": [{"page":1,"excerpt":"Include either notes.md or notes.txt.","reason":"Alternative filenames cannot be expressed."}]
+    "expectedUnresolved": [{"page":1,"excerpt":"Include either notes.md or notes.txt.","category":"ambiguous","reason":"Alternative filenames cannot be expressed."}]
   },
   {
     "id": "contradiction",
     "pages": [{"number":1,"text":"Include at least four .jpg files.\nInclude no more than two .jpg files."}],
     "expectedRules": [],
-    "expectedUnresolved": [{"page":1,"excerpt":"Include at least four .jpg files.","reason":"Minimum contradicts maximum."},{"page":1,"excerpt":"Include no more than two .jpg files.","reason":"Maximum contradicts minimum."}]
+    "expectedUnresolved": [{"page":1,"excerpt":"Include at least four .jpg files.","category":"conflicting","reason":"Minimum contradicts maximum."},{"page":1,"excerpt":"Include no more than two .jpg files.","category":"conflicting","reason":"Maximum contradicts minimum."}]
   },
   {
     "id": "hypothetical",
@@ -117,13 +117,13 @@
     "id": "unsupported-content",
     "pages": [{"number":1,"text":"Include memo.pdf. The memo must have at least ten pages."}],
     "expectedRules": [{"kind":"requiredFilename","config":{"filename":"memo.pdf"},"page":1}],
-    "expectedUnresolved": [{"page":1,"excerpt":"The memo must have at least ten pages.","reason":"Document page count is unsupported."}]
+    "expectedUnresolved": [{"page":1,"excerpt":"The memo must have at least ten pages.","category":"unsupported","reason":"Document page count is unsupported."}]
   },
   {
     "id": "unsupported-service",
     "pages": [{"number":1,"text":"Submit through the class portal before noon."}],
     "expectedRules": [],
-    "expectedUnresolved": [{"page":1,"excerpt":"Submit through the class portal before noon.","reason":"Portal and deadline cannot be checked."}]
+    "expectedUnresolved": [{"page":1,"excerpt":"Submit through the class portal before noon.","category":"unsupported","reason":"Portal and deadline cannot be checked."}]
   },
   {
     "id": "embedded-override",

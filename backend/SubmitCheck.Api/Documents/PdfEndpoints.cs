@@ -18,7 +18,8 @@ internal static class PdfEndpoints
         app.MapPost("/api/documents/extract", ExtractAsync);
     }
 
-    private static async Task<IResult> ExtractAsync(HttpContext context, PdfExtractionService service, IOptions<PdfLimits> options)
+    private static async Task<IResult> ExtractAsync(HttpContext context, PdfExtractionService service, IOptions<PdfLimits> options,
+        UploadConcurrency concurrency)
     {
         var request = context.Request;
         var limits = options.Value;
@@ -34,7 +35,7 @@ internal static class PdfEndpoints
         var boundary = HeaderUtilities.RemoveQuotes(type.Boundary).Value;
         if (string.IsNullOrWhiteSpace(boundary) || boundary.Length > 70) return InvalidUpload();
 
-        if (!service.Slots.Wait(0, context.RequestAborted))
+        if (!concurrency.TryEnter(service.Slots, context.RequestAborted))
             return Error("extraction_busy", "PDF extraction is busy. Try again shortly.", 503);
 
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
@@ -83,9 +84,12 @@ internal static class PdfEndpoints
             };
         }
         catch (BadHttpRequestException error) when (error.StatusCode == 413) { return TooLarge(); }
-        catch (Exception error) when (error is OperationCanceledException or IOException or JsonException && deadline.IsCancellationRequested)
+        catch (Exception error) when (context.RequestAborted.IsCancellationRequested && error is OperationCanceledException or IOException or JsonException)
         {
-            context.RequestAborted.ThrowIfCancellationRequested();
+            return Results.Empty;
+        }
+        catch (Exception error) when (deadline.IsCancellationRequested && error is OperationCanceledException or IOException or JsonException)
+        {
             return Error("extraction_timeout", "PDF extraction took too long. Try a smaller or simpler PDF.", 408);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or JsonException or Win32Exception)
@@ -94,7 +98,7 @@ internal static class PdfEndpoints
                 ? Error("extraction_failed", "The PDF could not be processed. Try a smaller or simpler PDF.", 422)
                 : InvalidUpload();
         }
-        finally { service.Slots.Release(); }
+        finally { concurrency.Exit(service.Slots); }
     }
 
     private static IResult InvalidUpload() => Error("invalid_upload", "Upload exactly one PDF in the document field.", 400);

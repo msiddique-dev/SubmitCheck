@@ -124,7 +124,10 @@ export function AiSuggestions({ document, rules, onSave }: {
         </div>}
         <div className="ai-fields">
           <label htmlFor="ai-json">Returned JSON</label>
-          <textarea id="ai-json" rows={4} value={json} maxLength={maxAiOutputBytes} disabled={busy} onChange={event => setJson(event.target.value)} />
+          <textarea id="ai-json" rows={4} value={json} maxLength={maxAiOutputBytes} disabled={busy} onChange={event => {
+            fileVersion.current += 1
+            setJson(event.target.value)
+          }} />
           <div className="actions">
             <button type="button" className="button button-secondary" disabled={busy || !json.trim()} onClick={() => {
               fileVersion.current += 1; load(json)

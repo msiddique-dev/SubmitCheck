@@ -7,3 +7,4 @@
 5. **Complete · Reporting.** Present a prioritized correction checklist in Results and export the full report as offline HTML or through browser printing.
 6. **Complete · PDF requirements.** Extract readable text with PdfPig under resource limits. Show conservative suggestions and source excerpts for student review.
 7. **Complete · Optional AI extraction.** Review keyless JSON imports or proposals from the guarded provider adapter. Verify evidence before editing or accepting suggestions. Use fictional cases to evaluate a model when authorized. [Evaluation procedure](AI_EVALUATION.md)
+8. **Complete · MVP release readiness.** Bound shared upload resources, review dependencies, verify primary workflows, benchmark synthetic workloads, and add CI. Live model evaluation and public deployment checks remain separate from the local MVP. [Release checklist](RELEASE_CHECKLIST.md)
