@@ -94,7 +94,10 @@ function restoreRule(item: unknown): Rule | undefined {
   const reference = item.pdfSource
   if (!isRecord(reference) || typeof reference.filename !== 'string' || !reference.filename || reference.filename.length > 255 ||
       typeof reference.page !== 'number' || !Number.isSafeInteger(reference.page) || reference.page < 1) return
-  return { ...rule, pdfSource: { filename: reference.filename, page: reference.page } }
+  const { method } = reference
+  if (method !== undefined && method !== 'ai' && method !== 'pattern' && method !== 'manual') return
+  return { ...rule, pdfSource: { filename: reference.filename, page: reference.page,
+    ...(method ? { method } : {}) } }
 }
 
 export function readRequirements(storage?: Pick<Storage, 'getItem'>): {

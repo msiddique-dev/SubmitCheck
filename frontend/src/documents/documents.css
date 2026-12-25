@@ -24,3 +24,17 @@
   .pdf-heading > button { width: 100%; }
   .pdf-suggestion .button { min-height: 2.75rem; }
 }
+.ai-panel h4 { margin: .75rem 0 .25rem; font-weight: 700; }
+.ai-body { display: grid; gap: .5rem; }
+.ai-body, .ai-fields, .ai-panel .pdf-suggestions { grid-template-columns: minmax(0, 1fr); }
+.ai-body > .button { justify-self: start; }
+.ai-body .pdf-suggestions { margin-top: .4rem; }
+.ai-panel blockquote, .ai-panel .field-help { overflow-wrap: anywhere; }
+.ai-fields { display: grid; gap: .5rem; margin-block: .25rem; min-width: 0; }
+.ai-fields > label { font-weight: 600; }
+.ai-fields > .button { justify-self: start; }
+.ai-fields > textarea, .ai-fields > input { width: 100%; min-width: 0; padding: 0.55rem; border: 1px solid #9ca3af; border-radius: 0.45rem; }
+.ai-fields > textarea { resize: vertical; }
+.ai-file { position: relative; cursor: pointer; }
+.ai-file:focus-within { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.ai-file:has(input:disabled) { opacity: .6; cursor: default; }

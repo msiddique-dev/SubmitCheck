@@ -171,7 +171,7 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
             {issue && <p className="panel-notice" role="alert">{issue}</p>}
 
             <div hidden={reviewing}>
-              <PdfRequirements hasPdfRules={rules.some(rule => rule.source === 'pdf')} onSave={save}
+              <PdfRequirements rules={rules} hasPdfRules={rules.some(rule => rule.source === 'pdf')} onSave={save}
                 removePdfRules={() => update({ confirmed: false, rules: rules.filter(rule => rule.source !== 'pdf') }, 'Previous PDF rules cleared.')} />
             </div>
 
