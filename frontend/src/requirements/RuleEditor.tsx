@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Dialog } from '../components/Dialog'
 import { draftFromRule, emptyDraft, parseRule, ruleKinds, ruleLabels } from './rules'
-import type { Rule, RuleKind, Severity } from './rules'
+import type { PdfSource, Rule, RuleKind, Severity } from './rules'
 
 const fieldDetails: Partial<Record<RuleKind, { label: string; example: string; help: string }>> = {
   archiveName: { label: 'Archive filename', example: '23F-1234_A4.zip', help: 'Copy the exact ZIP name from your assignment brief, including .zip.' },
@@ -15,8 +15,11 @@ const fieldDetails: Partial<Record<RuleKind, { label: string; example: string; h
   requiredFolder: { label: 'Folder path', example: 'project/src', help: 'Start at the top level of the ZIP and use / between folder names.' },
 }
 
-export function RuleEditor({ rule, onClose, onSave }: {
+export function RuleEditor({ rule, adding = false, excerpt, pdfSource = rule?.pdfSource, onClose, onSave }: {
   rule?: Rule
+  adding?: boolean
+  excerpt?: string
+  pdfSource?: PdfSource
   onClose: () => void
   onSave: (rule: Rule) => string | undefined
 }) {
@@ -29,21 +32,25 @@ export function RuleEditor({ rule, onClose, onSave }: {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const result = parseRule(draft, rule?.id ?? crypto.randomUUID(), rule?.source)
+    const result = parseRule(draft, rule?.id ?? crypto.randomUUID(), pdfSource ? 'pdf' : rule?.source)
     if (result.errors) {
       setErrors(result.errors)
       if (result.errors.value) valueRef.current?.focus()
       else limitRef.current?.focus()
       return
     }
-    const error = onSave(result.rule)
+    const error = onSave(pdfSource ? { ...result.rule, pdfSource } : result.rule)
     if (error) setErrors({ rule: error })
   }
 
   return (
-    <Dialog title={rule ? 'Edit requirement' : 'Add requirement'} subtitle="Choose a rule from your assignment brief and fill in its details." onClose={onClose}>
+    <Dialog title={rule && !adding ? 'Edit requirement' : 'Add requirement'} subtitle="Choose a rule from your assignment brief and fill in its details." onClose={onClose}>
       <form className="rule-form" noValidate onSubmit={submit}>
         <div className="dialog-body form-fields">
+          {pdfSource && <div className="pdf-editor-source">
+            <p className="field-help">{pdfSource.filename} · Page {pdfSource.page}</p>
+            {excerpt && <blockquote>{excerpt}</blockquote>}
+          </div>}
           <div className="form-field">
             <label htmlFor="rule-type">Requirement type</label>
             <select id="rule-type" data-initial-focus value={draft.kind} onChange={(event) => {
@@ -90,7 +97,7 @@ export function RuleEditor({ rule, onClose, onSave }: {
         </div>
         <div className="dialog-actions actions">
           <button type="button" className="button button-secondary" onClick={onClose}>Cancel</button>
-          <button type="submit" className="button button-primary">{rule ? 'Save changes' : 'Add requirement'}</button>
+          <button type="submit" className="button button-primary">{rule && !adding ? 'Save changes' : 'Add requirement'}</button>
         </div>
       </form>
     </Dialog>

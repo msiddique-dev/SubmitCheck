@@ -4,6 +4,7 @@ import { Submission } from '../archives/Submission'
 import type { ArchiveInspection } from '../archives/archiveApi'
 import { useArchiveSession } from '../archives/useArchiveSession'
 import { Dialog } from '../components/Dialog'
+import { PdfRequirements } from '../documents/PdfRequirements'
 import { ValidationView } from '../validation/ValidationView'
 import { validateArchive } from '../validation/engine'
 import type { ValidationReport } from '../validation/engine'
@@ -168,6 +169,11 @@ export function Workspace({ sampleRequested, workspaceHash, submissionRequested,
             {confirmed && <p className="confirmed-banner"><Check size={18} aria-hidden="true" /> Requirements confirmed.</p>}
             {hasSample && <p className="sample-banner"><FlaskConical size={17} aria-hidden="true" /><span><strong>Fictional sample · Data Structures, Assignment 4.</strong> You can edit or remove the example rules.</span></p>}
             {issue && <p className="panel-notice" role="alert">{issue}</p>}
+
+            <div hidden={reviewing}>
+              <PdfRequirements hasPdfRules={rules.some(rule => rule.source === 'pdf')} onSave={save}
+                removePdfRules={() => update({ confirmed: false, rules: rules.filter(rule => rule.source !== 'pdf') }, 'Previous PDF rules cleared.')} />
+            </div>
 
             {rules.length > 0 ? (
               reviewing ? <RuleList rules={rules} /> : <RuleList rules={rules}

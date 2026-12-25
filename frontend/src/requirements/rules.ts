@@ -13,7 +13,12 @@ type RuleConfigs = {
 
 export type RuleKind = keyof RuleConfigs
 export type Severity = 'error' | 'warning'
-export type RuleSource = 'manual' | 'sample'
+export type RuleSource = 'manual' | 'sample' | 'pdf'
+
+export interface PdfSource {
+  filename: string
+  page: number
+}
 
 type RuleSpec = {
   [Kind in RuleKind]: { kind: Kind; config: RuleConfigs[Kind] }
@@ -24,6 +29,7 @@ export type Rule = RuleSpec & {
   label: string
   severity: Severity
   source: RuleSource
+  pdfSource?: PdfSource
 }
 
 export interface RuleDraft {

@@ -46,7 +46,7 @@ export function sampleRequirements(): RequirementState {
 }
 
 export const storageKey = 'submitcheck.requirements'
-const storageVersion = 1
+const storageVersion = 2
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -56,7 +56,7 @@ function restoreRule(item: unknown): Rule | undefined {
   if (!isRecord(item) || !isRecord(item.config)) return
   const { kind, config, id, severity, source } = item
   if (typeof id !== 'string' || !id.trim() || (severity !== 'error' && severity !== 'warning')) return
-  if (source !== 'manual' && source !== 'sample') return
+  if (source !== 'manual' && source !== 'sample' && source !== 'pdf') return
 
   let value: unknown = ''
   let limit = ''
@@ -89,7 +89,12 @@ function restoreRule(item: unknown): Rule | undefined {
       return
   }
   if (typeof value !== 'string') return
-  return parseRule({ ...emptyDraft, kind, value, limit, severity }, id, source).rule
+  const rule = parseRule({ ...emptyDraft, kind, value, limit, severity }, id, source).rule
+  if (!rule || source !== 'pdf') return rule
+  const reference = item.pdfSource
+  if (!isRecord(reference) || typeof reference.filename !== 'string' || !reference.filename || reference.filename.length > 255 ||
+      typeof reference.page !== 'number' || !Number.isSafeInteger(reference.page) || reference.page < 1) return
+  return { ...rule, pdfSource: { filename: reference.filename, page: reference.page } }
 }
 
 export function readRequirements(storage?: Pick<Storage, 'getItem'>): {
@@ -106,7 +111,7 @@ export function readRequirements(storage?: Pick<Storage, 'getItem'>): {
 
   try {
     const data: unknown = JSON.parse(raw)
-    if (isRecord(data) && data.version === storageVersion && Array.isArray(data.rules) && typeof data.confirmed === 'boolean') {
+    if (isRecord(data) && (data.version === 1 || data.version === storageVersion) && Array.isArray(data.rules) && typeof data.confirmed === 'boolean') {
       const rules = data.rules.map(restoreRule).filter((rule): rule is Rule => rule !== undefined)
       if (rules.length === data.rules.length && !ruleSetIssue(rules)) {
         return { state: { rules, confirmed: rules.length > 0 && data.confirmed } }
