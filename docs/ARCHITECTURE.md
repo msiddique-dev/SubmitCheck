@@ -37,6 +37,8 @@ The PDF endpoint streams one bounded upload into memory, then passes it to a tim
 
 The backend stays a single project. Extraction and validation run as separate operations, so the same inspected archive and confirmed rules reproduce the same validation outcome.
 
+ZIP inspection and PDF extraction share three admission slots per API process in addition to their endpoint-specific limits. Requests acquire a slot before buffering, and cancellation releases it. PDF workers receive a small runtime environment. The public API surface is designed for same-origin requests. [Security review](SECURITY_REVIEW.md)
+
 ## Optional AI extraction
 
 The AI review panel owns an ephemeral document session. It can assemble a local prompt from the shared schema or send the numbered text pages to a guarded application endpoint after consent. The endpoint calls an injected requirement provider and validates the candidate response against the schema and cited pages. The browser checks both modes against the same contract, applies the existing rule parser and conflict checks, and sends only explicitly accepted or edited rules to the checklist. PDF replacement unmounts review, cancels pending work, and creates a new session. [AI extraction architecture](AI_REQUIREMENT_EXTRACTION.md)
