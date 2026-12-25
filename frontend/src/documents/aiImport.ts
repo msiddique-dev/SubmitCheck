@@ -56,7 +56,7 @@ function matches(value: unknown, shape: Schema): boolean {
   }
 }
 
-function hasDuplicateFields(json: string) {
+export function hasDuplicateFields(json: string) {
   // JSON.parse has already checked syntax. Scan only string tokens and object boundaries
   // so a repeated property cannot be hidden by the parser's last-value behavior.
   const objects: Set<string>[] = []
@@ -73,7 +73,7 @@ function hasDuplicateFields(json: string) {
   return false
 }
 
-function normalizeEvidence(text: string) {
+export function normalizeEvidence(text: string) {
   return text.normalize('NFC').replace(/\s+/gu, ' ').trim()
 }
 

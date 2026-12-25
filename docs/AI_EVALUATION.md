@@ -6,6 +6,15 @@ Each case specifies numbered pages, expected rules, and expected unresolved inst
 
 ## Repeatable procedure
 
+Generate a self-contained batch prompt and JSON schema after installing frontend dependencies. The batch prompt contains only the fictional inputs. Keep the expected answers in the repository dataset and save the model response as JSON.
+
+```powershell
+node frontend/scripts/ai-evaluation.mjs prepare .local/review/phase-8/ai-evaluation
+node frontend/scripts/ai-evaluation.mjs score .local/review/phase-8/ai-evaluation/response.json
+```
+
+The scoring command uses the application importer and reports per-case outcomes plus aggregate precision and recall. It reports whole-case importability separately from individual proposal scores. Unresolved counts match supporting excerpts against the rubric's ambiguous, conflicting, and unsupported categories. The explanation still needs human review. Missing case IDs are counted as missing outcomes.
+
 1. Pin the commit, model name or snapshot, configuration, and evaluation date. Use only the fictional case data. Request authorization before a test that may cost money.
 2. Run the cases independently. Create a fresh UUID per case, combine it with that case’s pages, and use the repository prompt and version 1 schema. Save the exact response and any failure code with the case ID. For direct mode, send only the case’s source and explicit consent through the guarded endpoint.
 3. Apply the actual application import checks. Record contract failures and citation failures separately. A rejected response has no usable proposals. Record the incorrect page or quote for each evidence failure.
@@ -15,4 +24,4 @@ Each case specifies numbered pages, expected rules, and expected unresolved inst
 
 ## Results
 
-No live model evaluation was performed. The fixture contains expected answers for future measurement. Model accuracy, precision, and recall are unmeasured. Automated tests use scripted responses and fictional credentials. They exercise the contract and evidence checks, provider transport and error mapping, authenticated access boundaries, and manual review. They measure application behavior.
+No live model evaluation was performed. The 24-case rubric was checked against the importer and contains 18 supported rules and seven expected unresolved instructions. An empty-response tool check confirmed that the scoring command counted all of those as missed. Model accuracy, precision, and recall remain unmeasured. Automated provider tests use scripted responses and fictional credentials.
