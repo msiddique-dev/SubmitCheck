@@ -4,34 +4,28 @@
 
 **Check before you submit.**
 
-Students can finish an assignment and still submit the wrong ZIP. A missing file, a misnamed archive, or an extra folder can make an otherwise complete submission fail the packaging requirements.
+Students can finish an assignment and still submit the wrong ZIP. SubmitCheck catches packaging mistakes such as a missing file, a misnamed archive, or an incorrect folder layout. Build a checklist, confirm the rules against the assignment, and inspect what passed or needs fixing.
 
-SubmitCheck helps students check the packaging of an assignment ZIP. Students can upload an instruction PDF, review and confirm suggested requirements, and generate a report showing what passed and what needs attention.
+[v1.0.0 release](https://github.com/msiddique-dev/SubmitCheck/releases/tag/v1.0.0) · [Deployment guide](docs/DEPLOYMENT.md) · [Project interview guide](docs/PROJECT_INTERVIEW_GUIDE.md)
 
-## Development status
+## Features
 
-**Phase 9 — Production packaging.** The MVP is ready for review as a local, single-origin production package. It supports manual checklists, PDF pattern suggestions, and user-reviewed AI proposals.
-
-### Implemented
-
-- A responsive home page and requirements workspace, with a fictional sample assignment to explore.
-- Ten rule types with add, edit, delete, review, and confirmation. Duplicate and conflicting rules are flagged before saving.
-- Temporary server-side PDF text extraction, conservative rule suggestions, and page references. Review and confirm all requirements before validation. [PDF workflow and limits](docs/PDF_REQUIREMENT_EXTRACTION.md)
-- A keyless prompt and JSON import workflow with source evidence checks. Operators can optionally enable guarded direct OpenAI analysis. [AI extraction and configuration](docs/AI_REQUIREMENT_EXTRACTION.md)
-- Browser storage for the checklist and its confirmation, with a clear action and recovery from invalid saved data.
-- ZIP upload with browse and drag-and-drop, bounded server-side inspection, and a mobile-friendly folder explorer. It shows file sizes, extensions, empty files, duplicate contents, and nested archive entries.
-- Client-side validation for all ten requirement types, with outcome counts, filters, suggested corrections, and related paths. Revalidate a confirmed checklist against the current inspection without uploading again.
-- A Results stage with a prioritized correction checklist, offline HTML download, and browser printing or Save as PDF. [Report workflow](docs/VALIDATION_REPORTS.md)
-- An ASP.NET Core `GET /api/health` endpoint that returns HTTP `200` and `{"status":"ok"}`.
-- A single-origin production build, a separate Vite development workflow, and automated builds and tests in GitHub Actions.
-
-For a portfolio demonstration, run the production package locally with fictional files and direct AI disabled. [Deployment guide](docs/DEPLOYMENT.md) · [Release checklist](docs/RELEASE_CHECKLIST.md) · [Security review](docs/SECURITY_REVIEW.md)
+- Ten configurable rule types with duplicate and conflict checks before confirmation.
+- Temporary PDF text extraction with pattern suggestions and source page references.
+- Keyless prompt copy and JSON import with evidence checks. Optional direct OpenAI analysis requires server credentials, operator access and consent. It is disabled by default. [AI extraction and configuration](docs/AI_REQUIREMENT_EXTRACTION.md)
+- Bounded ZIP inspection with a folder explorer, empty-file checks, and duplicate-content detection.
+- Deterministic browser validation with distinct required and advisory findings. Revalidate a confirmed checklist against the current inspection without reuploading.
+- Standalone HTML reports and browser printing or Save as PDF. [Report workflow](docs/VALIDATION_REPORTS.md)
 
 ## Screenshots
 
-The published application reviewing fictional assignments.
+The published app using fictional inputs. The mobile review uses a fictional JSON import.
 
-![Results showing required fixes, advisories, and passed checks for a fictional ZIP](docs/images/production-results.png)
+![SubmitCheck home page](docs/images/production-home.png)
+
+![PDF pattern suggestions showing their supporting assignment text](docs/images/production-pdf.png)
+
+![Results showing the two missing required files in a fictional ZIP](docs/images/production-results.png)
 
 ![Mobile review of a fictional JSON import and its source excerpt](docs/images/production-mobile.png)
 
@@ -78,26 +72,29 @@ SubmitCheck/
 └── SubmitCheck.slnx                .NET solution
 ```
 
-## Local setup
+## Run the release
 
-Install Git, Node.js 24 with npm, and the .NET 10 SDK. Clone the repository in PowerShell.
+Install the ASP.NET Core 10 runtime, download and verify the framework-dependent ZIP from the [release](https://github.com/msiddique-dev/SubmitCheck/releases/tag/v1.0.0), and extract it. Open PowerShell in the extracted folder.
+
+```powershell
+dotnet ./SubmitCheck.Api.dll --environment Production --urls http://127.0.0.1:5129
+```
+
+Open [the local app](http://127.0.0.1:5129/). Use a fictional sample or confirm your own rules before inspecting a ZIP. [Checksum and deployment instructions](docs/DEPLOYMENT.md) · [Fictional samples](samples/README.md)
+
+### Build from source
+
+Install Git, Node.js 24 with npm, and the .NET 10 SDK.
 
 ```powershell
 git clone https://github.com/msiddique-dev/SubmitCheck.git
 Set-Location SubmitCheck
-```
-
-### Run the production package
-
-```powershell
 dotnet restore SubmitCheck.slnx --locked-mode
 dotnet publish backend/SubmitCheck.Api/SubmitCheck.Api.csproj -c Release --no-restore -p:IncludeFrontend=true -o .local/production
 Push-Location .local/production
 dotnet ./SubmitCheck.Api.dll --environment Production --urls http://127.0.0.1:5129
 Pop-Location
 ```
-
-Open [the published app](http://127.0.0.1:5129/). The package runs with the ASP.NET Core 10 runtime. [Production verification and hosting limits](docs/DEPLOYMENT.md)
 
 ### Run the development servers
 
@@ -133,20 +130,6 @@ dotnet test SubmitCheck.slnx -c Release --no-build --no-restore
 
 GitHub Actions runs these suites and verifies the published app on Ubuntu, including the PDF worker. Run the same production smoke test with `node scripts/verify-production.mjs .local/production`. [CI workflow](.github/workflows/ci.yml)
 
-## Roadmap
-
-1. **Complete:** Verify the local application foundation.
-2. **Complete:** Add the manual rule format, editor, and confirmation.
-3. **Complete:** Inspect ZIPs and display archive findings.
-4. **Complete:** Match ZIP contents against confirmed rules and support revalidation.
-5. **Complete:** Add Results, offline HTML report download, and browser printing.
-6. **Complete:** Extract readable PDF text and support user-reviewed rule suggestions.
-7. **Complete:** Add optional AI proposals, evidence checks, manual review and fictional evaluation cases.
-8. **Complete:** Review security and reliability, benchmark synthetic workloads, verify accessibility and exports, and add CI.
-9. **Release candidate:** Verify the single-origin production package and document public deployment requirements.
-
-See the [development roadmap](docs/DEVELOPMENT_ROADMAP.md), [rule contract](docs/VALIDATION_RULES.md), and [Git workflow](docs/DEVELOPMENT_WORKFLOW.md).
-
 ## Privacy and security
 
 Requirement drafts stay in browser storage and can be cleared from the workspace. ZIPs are sent to the application API for temporary processing. The app buffers the compressed archive in memory within the configured limits, streams each entry, and never executes uploaded programs or extracts entries to disk. Validation stays in the browser and uses the returned metadata. Reloading clears the inspection and its validation report.
@@ -162,3 +145,5 @@ PDF extraction uses the existing text layer. Scanned pages need manual review. A
 ## Author
 
 Muhammad Siddique · [msiddique-dev on GitHub](https://github.com/msiddique-dev)
+
+[Development roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Security review](docs/SECURITY_REVIEW.md) · [Change history](CHANGELOG.md)

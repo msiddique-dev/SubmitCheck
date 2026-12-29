@@ -19,7 +19,10 @@
 - [x] Start the published DLL on loopback. Verify the application, built assets, API paths, PDF worker, and production host filtering on one origin.
 - [x] Verify the disabled direct AI default, upload limits and recovery after cancellation, safe errors, and temporary processing behavior.
 - [x] Exercise manual, PDF-pattern, and JSON import workflows in Chrome against the published app. Download HTML and render printed PDF pages.
-- [ ] Review and merge the production pull request. Verify CI on the merge commit before publishing a release tag.
+
+## GitHub publication
+
+Verify the final `main` CI run. Build the framework-dependent ZIP from the reviewed runtime files, test it after extraction, and compute a SHA-256 checksum. Confirm GitHub accepts both assets and that the release tag points at the verified `main` commit. [v1.0.0 release](https://github.com/msiddique-dev/SubmitCheck/releases/tag/v1.0.0)
 
 ## Continuous integration
 
@@ -27,4 +30,4 @@
 
 ## Deployment decision
 
-Recommend a local or controlled portfolio demo with direct AI disabled. Public service readiness remains pending until the intended host verifies process isolation, memory budgets, HTTPS, allowed hosts and ingress limits. [Deployment guide](DEPLOYMENT.md) · [Security review](SECURITY_REVIEW.md) · [Draft v1.0.0 release notes](RELEASE_NOTES_v1.0.0.md)
+Recommend a local or controlled portfolio demo with direct AI disabled. Public service readiness remains pending until the intended host verifies process isolation, memory budgets, HTTPS, allowed hosts and ingress limits. [Deployment guide](DEPLOYMENT.md) · [Security review](SECURITY_REVIEW.md) · [v1.0.0 release notes](RELEASE_NOTES_v1.0.0.md)

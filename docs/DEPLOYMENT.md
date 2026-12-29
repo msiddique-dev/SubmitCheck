@@ -2,6 +2,24 @@
 
 SubmitCheck ships as one framework-dependent ASP.NET Core application. The publish target runs `npm ci` and the frontend production build, then adds the generated HTML, JavaScript, CSS, fonts, and icon to `wwwroot`. Restore uses the checked-in NuGet lockfiles. Vite and Node.js are build tools. Running the published package requires the ASP.NET Core 10 runtime and the `dotnet` host.
 
+## Install from GitHub Releases
+
+Install the [ASP.NET Core 10 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Download the production ZIP and its `.sha256` file into the same directory. [v1.0.0 release](https://github.com/msiddique-dev/SubmitCheck/releases/tag/v1.0.0)
+
+```powershell
+$zip = 'SubmitCheck-v1.0.0-framework-dependent.zip'
+$expected = ((Get-Content -Raw "$zip.sha256").Trim() -split '\s+')[0]
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ine $expected) {
+    throw 'The ZIP does not match the release checksum.'
+}
+Expand-Archive -LiteralPath $zip -DestinationPath SubmitCheck-v1.0.0
+Push-Location SubmitCheck-v1.0.0
+dotnet ./SubmitCheck.Api.dll --environment Production --urls http://127.0.0.1:5129
+Pop-Location
+```
+
+Open [the local app](http://127.0.0.1:5129/). Stop it with Ctrl+C. The checksum verifies the downloaded bytes against the GitHub release asset.
+
 ## Build and run locally
 
 Install Node.js 24 with npm and the .NET 10 SDK on the build machine. From the repository root in PowerShell:
