@@ -31,9 +31,10 @@ if (!app.Environment.IsDevelopment())
 
 app.Use(async (context, next) =>
 {
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
     if (context.Request.Path.StartsWithSegments("/api"))
     {
-        context.Response.Headers.XContentTypeOptions = "nosniff";
         if (HttpMethods.IsPost(context.Request.Method) &&
             context.Request.Headers["Sec-Fetch-Site"].ToString() is "cross-site" or "same-site")
         {
@@ -44,6 +45,18 @@ app.Use(async (context, next) =>
     }
     await next(context);
 });
+
+if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        OnPrepareResponse = file => file.Context.Response.Headers.CacheControl =
+            file.Context.Request.Path.StartsWithSegments("/assets")
+                ? "public, max-age=31536000, immutable"
+                : "no-cache",
+    });
+}
 
 app.MapGet("/api/health", () => TypedResults.Ok(new { status = "ok" }));
 app.MapArchiveInspection();

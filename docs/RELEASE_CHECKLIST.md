@@ -13,10 +13,18 @@
 - [x] Prepare the fictional AI evaluation prompt, response schema, and scoring tool.
 - [ ] Run a live model evaluation and record the model, date, outcomes, and metrics.
 
+## Production package
+
+- [x] Restore npm and NuGet from their lockfiles and publish a fresh production package.
+- [x] Start the published DLL on loopback. Verify the application, built assets, API paths, PDF worker, and production host filtering on one origin.
+- [x] Verify the disabled direct AI default, upload limits and recovery after cancellation, safe errors, and temporary processing behavior.
+- [x] Exercise manual, PDF-pattern, and JSON import workflows in Chrome against the published app. Download HTML and render printed PDF pages.
+- [ ] Review and merge the production pull request. Verify CI on the merge commit before publishing a release tag.
+
 ## Continuous integration
 
-[CI](../.github/workflows/ci.yml) runs on pull requests targeting `main` and on pushes to `main`. Its two Ubuntu 24.04 jobs use Node.js 24 and .NET 10. The frontend installs from its lockfile, builds and tests. The backend restores, builds and tests in Release mode. Actions are pinned by commit, checkout credentials are removed, and the workflow uses a read-only token with no repository secrets. Direct AI is disabled on the hosted runner. Confirm both jobs pass on the final pull request head before merging. [GitHub Actions runs](https://github.com/msiddique-dev/SubmitCheck/actions)
+[CI](../.github/workflows/ci.yml) runs on pull requests targeting `main` and on pushes to `main`. Its two Ubuntu 24.04 jobs use Node.js 24 and .NET 10. The frontend installs from its lockfile, builds and tests. The backend restores from lockfiles, builds and tests in Release mode, publishes the combined package, and exercises the running package on loopback. Actions are pinned by commit, checkout credentials are removed, and the workflow uses a read-only token with no repository secrets. Confirm both jobs pass on the final pull request head before merging. [GitHub Actions runs](https://github.com/msiddique-dev/SubmitCheck/actions)
 
 ## Deployment decision
 
-Recommend a local or controlled portfolio demo with direct AI disabled. Before a public service accepts untrusted files, verify process isolation and memory budgets on the actual host, force HTTPS, restrict allowed hosts, and configure ingress connection and upload limits. Repeat dependency and workflow verification for the deployed revision. [Security review](SECURITY_REVIEW.md) · [Performance evaluation](PERFORMANCE_EVALUATION.md)
+Recommend a local or controlled portfolio demo with direct AI disabled. Public service readiness remains pending until the intended host verifies process isolation, memory budgets, HTTPS, allowed hosts and ingress limits. [Deployment guide](DEPLOYMENT.md) · [Security review](SECURITY_REVIEW.md) · [Draft v1.0.0 release notes](RELEASE_NOTES_v1.0.0.md)
